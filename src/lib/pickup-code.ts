@@ -58,7 +58,9 @@ export function abbreviateNeighborName(fullName: string): string {
     return firstWord;
   }
 
-  const lastInitial = [...lastWord][0] ?? "";
+  // Skip the Arabic definite article so "محمد الخطيب" → "محمد خ." (not "ا.").
+  const stem = lastWord.startsWith("ال") && lastWord.length > 2 ? lastWord.slice(2) : lastWord;
+  const lastInitial = [...stem][0] ?? "";
   if (lastInitial.length === 0) {
     return firstWord;
   }
