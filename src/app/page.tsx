@@ -49,10 +49,20 @@ function HomePageSuspenseFallback() {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  // Signed-in neighbors skip the marketing landing and go straight to verified suppliers.
+  // Signed-in users skip the marketing landing and go to their own area:
+  // neighbors to verified suppliers, suppliers to their portal, admins to the admin dashboard.
+  // Guests stay on the landing. redirect() is intentionally outside try/catch.
   const session = await getSessionUser().catch(() => null);
-  if (session !== null && session.role === "USER") {
-    redirect("/suppliers");
+  if (session !== null) {
+    if (session.role === "USER") {
+      redirect("/suppliers");
+    }
+    if (session.role === "SUPPLIER") {
+      redirect("/supplier");
+    }
+    if (session.role === "ADMIN") {
+      redirect("/admin");
+    }
   }
 
   return (
