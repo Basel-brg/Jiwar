@@ -74,6 +74,23 @@ function sessionLabel(session: HeaderSession): string {
   return session.email.split("@")[0] ?? session.email;
 }
 
+interface AccountDestination {
+  href: string;
+  label: string;
+  icon: typeof UserRound;
+}
+
+function accountDestination(role: HeaderSession["role"]): AccountDestination {
+  switch (role) {
+    case "SUPPLIER":
+      return { href: "/supplier", label: "بوابة المورّد", icon: Building2 };
+    case "ADMIN":
+      return { href: "/admin", label: "لوحة الإدارة", icon: LockKeyhole };
+    case "USER":
+      return { href: "/account", label: "حسابي", icon: UserRound };
+  }
+}
+
 function AccountMenu({
   session,
   pathname,
@@ -88,6 +105,9 @@ function AccountMenu({
   const [open, setOpen] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const label = sessionLabel(session);
+  const destination = accountDestination(session.role);
+  const DestinationIcon = destination.icon;
+  const destinationActive = isRouteActive(pathname, destination.href);
 
   useEffect(() => {
     setOpen(false);
@@ -125,7 +145,7 @@ function AccountMenu({
         aria-expanded={open}
         aria-controls="account-menu"
         className={`pressable inline-flex items-center gap-2 rounded-xl border py-1.5 pe-2.5 ps-1.5 text-sm font-semibold ${
-          open || isRouteActive(pathname, "/account")
+          open || destinationActive
             ? "border-brand bg-brand/10 text-brand"
             : "border-border bg-surface text-ink hover:border-brand/50"
         }`}
@@ -155,17 +175,22 @@ function AccountMenu({
             </p>
           </div>
           <nav aria-label="قائمة الحساب" className="flex flex-col gap-0.5 pt-1.5">
-            <Link href="/account" className={itemClass(isRouteActive(pathname, "/account"))}>
-              <UserRound className="h-4 w-4 text-brand" aria-hidden="true" />
-              حسابي
+            <Link
+              href={destination.href}
+              aria-current={destinationActive ? "page" : undefined}
+              className={itemClass(destinationActive)}
+            >
+              <DestinationIcon className="h-4 w-4 text-brand" aria-hidden="true" />
+              {destination.label}
             </Link>
-            <Link href="/my-orders" className={itemClass(isRouteActive(pathname, "/my-orders"))}>
-              <PackageCheck className="h-4 w-4 text-brand" aria-hidden="true" />
-              طلباتي والتوصيل
-            </Link>
+            {session.role === "USER" && (
+              <Link href="/my-orders" className={itemClass(isRouteActive(pathname, "/my-orders"))}>
+                <PackageCheck className="h-4 w-4 text-brand" aria-hidden="true" />
+                طلباتي والتوصيل
+              </Link>
+            )}
             <button
               type="button"
-             
               onClick={onSignOut}
               disabled={signingOut}
               className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm text-danger transition-colors hover:bg-danger/5 disabled:opacity-60"
@@ -218,8 +243,7 @@ export function SiteHeader() {
   const createActive = isRouteActive(pathname, "/create");
   const myOrdersActive = isRouteActive(pathname, "/my-orders");
   const loginActive = isRouteActive(pathname, "/login");
-  const adminActive = isRouteActive(pathname, "/admin");
-  const supplierPortalActive = isRouteActive(pathname, "/supplier");
+  const isNeighbor = session !== null && session.role === "USER";
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-canvas/90 backdrop-blur-md">
@@ -249,7 +273,7 @@ export function SiteHeader() {
               </Link>
             );
           })}
-          {session !== null && (
+          {isNeighbor && (
             <Link
               href="/my-orders"
               aria-current={myOrdersActive ? "page" : undefined}
@@ -289,42 +313,12 @@ export function SiteHeader() {
               </Link>
             </>
           ) : (
-            <>
-              {session.role === "ADMIN" && (
-                <Link
-                  href="/admin"
-                  aria-current={adminActive ? "page" : undefined}
-                  className={`pressable inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold ${
-                    adminActive
-                      ? "border-brand bg-brand/10 text-brand"
-                      : "border-border bg-surface text-ink hover:border-brand/50"
-                  }`}
-                >
-                  <LockKeyhole className="h-4 w-4 text-brand" />
-                  الإدارة
-                </Link>
-              )}
-              {session.role === "SUPPLIER" && (
-                <Link
-                  href="/supplier"
-                  aria-current={supplierPortalActive ? "page" : undefined}
-                  className={`pressable inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold ${
-                    supplierPortalActive
-                      ? "border-brand bg-brand/10 text-brand"
-                      : "border-border bg-surface text-ink hover:border-brand/50"
-                  }`}
-                >
-                  <Building2 className="h-4 w-4 text-brand" />
-                  بوابة المورّد
-                </Link>
-              )}
-              <AccountMenu
-                session={session}
-                pathname={pathname}
-                onSignOut={handleLogout}
-                signingOut={loggingOut}
-              />
-            </>
+            <AccountMenu
+              session={session}
+              pathname={pathname}
+              onSignOut={handleLogout}
+              signingOut={loggingOut}
+            />
           )}
 
           <Link
@@ -376,7 +370,7 @@ export function SiteHeader() {
               );
             })}
 
-            {session !== null && (
+            {isNeighbor && (
               <Link
                 href="/my-orders"
                 onClick={() => setMobileMenuOpen(false)}
@@ -445,15 +439,17 @@ export function SiteHeader() {
                     بوابة المورّد
                   </Link>
                 )}
-                <Link
-                  href="/account"
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-current={isRouteActive(pathname, "/account") ? "page" : undefined}
-                  className="pressable flex items-center justify-center gap-2 rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-semibold text-ink hover:border-brand/50"
-                >
-                  <UserRound className="h-4 w-4 text-brand" />
-                  حسابي
-                </Link>
+                {session.role === "USER" && (
+                  <Link
+                    href="/account"
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-current={isRouteActive(pathname, "/account") ? "page" : undefined}
+                    className="pressable flex items-center justify-center gap-2 rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-semibold text-ink hover:border-brand/50"
+                  >
+                    <UserRound className="h-4 w-4 text-brand" />
+                    حسابي
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={handleLogout}
