@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 68" fill="none">
+  <rect x="192" y="2" width="64" height="64" rx="16" fill="#1B4D3E"/>
+  <circle cx="224" cy="34" r="21" stroke="#FAF7F2" stroke-opacity="0.22" stroke-width="2.5"/>
+  <path d="M224 13A21 21 0 1 1 205.8 44.5" stroke="#FAF7F2" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M224 19C228.5 19 232 22.5 232 27V34H216V27C216 22.5 219.5 19 224 19Z" stroke="#FAF7F2" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M214 34H234" stroke="#FAF7F2" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="224" cy="42.5" r="4.5" fill="#C85A28"/>
+  <circle cx="205.8" cy="44.5" r="3.5" fill="#E8A85A"/>
+  <text x="176" y="38" text-anchor="end" fill="#16241E" font-family="system-ui, -apple-system, 'Readex Pro', sans-serif" font-size="30" font-weight="700">جِوار · Jiwar</text>
+  <text x="176" y="57" text-anchor="end" fill="#4A5A52" font-family="system-ui, -apple-system, 'IBM Plex Sans Arabic', sans-serif" font-size="13" font-weight="500">الجمعية الذكية لأحياء سوريا</text>
+</svg>
