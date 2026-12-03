@@ -267,12 +267,12 @@ export function CreatePoolFlow() {
   }, [city, neighborhood, selectedServiceId]);
 
   const isBlockedByExactDuplicate =
-    duplicateResult?.hasActivePool === true &&
-    duplicateResult.matchKind === "EXACT_SERVICE";
+    duplicateResult?.hasConflict === true &&
+    duplicateResult.conflictType === "SAME_SERVICE";
 
   const needsCategoryConfirmation =
-    duplicateResult?.hasActivePool === true &&
-    duplicateResult.matchKind === "SAME_CATEGORY" &&
+    duplicateResult?.hasConflict === true &&
+    duplicateResult.conflictType === "SAME_CATEGORY" &&
     !confirmDistinctService;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -335,19 +335,9 @@ export function CreatePoolFlow() {
       const result = await submitCreatePool(parsed.data);
 
       if (!result.ok) {
-        const resolvedMatchKind =
-          duplicateResult?.hasActivePool === true &&
-          duplicateResult.existingPool?.id === result.existingPool.id
-            ? duplicateResult.matchKind
-            : selectedService !== undefined &&
-                result.existingPool.category === selectedService.category &&
-                result.existingPool.supplierId !== selectedService.supplierId
-              ? "SAME_CATEGORY"
-              : "EXACT_SERVICE";
-
         setDuplicateResult({
-          hasActivePool: true,
-          matchKind: resolvedMatchKind,
+          hasConflict: true,
+          conflictType: result.conflictType,
           message: result.message,
           existingPool: result.existingPool,
         });
@@ -704,12 +694,16 @@ export function CreatePoolFlow() {
 
               {!isCheckingDuplicate &&
                 duplicateResult !== null &&
-                duplicateResult.hasActivePool &&
+                duplicateResult.hasConflict &&
                 duplicateResult.existingPool !== null &&
-                duplicateResult.matchKind !== "NONE" && (
+                duplicateResult.conflictType !== null && (
                   <SameNeighborhoodAlertCard
                     existingPool={duplicateResult.existingPool}
-                    matchKind={duplicateResult.matchKind}
+                    matchKind={
+                      duplicateResult.conflictType === "SAME_SERVICE"
+                        ? "EXACT_SERVICE"
+                        : "SAME_CATEGORY"
+                    }
                     confirmDistinctService={confirmDistinctService}
                     onConfirmDistinctChange={(checked) => {
                       setConfirmDistinctService(checked);
@@ -721,7 +715,7 @@ export function CreatePoolFlow() {
               {!isCheckingDuplicate &&
                 duplicateCheckError === null &&
                 duplicateResult !== null &&
-                !duplicateResult.hasActivePool && (
+                !duplicateResult.hasConflict && (
                   <div className="flex items-center gap-2 rounded-xl border border-success/25 bg-surface-subtle/50 px-4 py-3 text-xs font-semibold text-success">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
                     <span>

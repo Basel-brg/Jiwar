@@ -38,7 +38,7 @@ export function PickupsPanel({ initialCode }: { initialCode: string }) {
     const normalized = raw.trim().toUpperCase();
     if (!CODE_RE.test(normalized)) {
       setResult(null);
-      setMessage("صيغة الكود غير صحيحة، مثال: JW-4829");
+      setMessage("صيغة الكود غير صحيحة، مثال: JW-1234");
       return;
     }
     setSearching(true);
@@ -112,7 +112,7 @@ export function PickupsPanel({ initialCode }: { initialCode: string }) {
               id="pickup-code"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="JW-4829"
+              placeholder="JW-XXXX"
               maxLength={10}
               autoComplete="off"
               dir="ltr"
