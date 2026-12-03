@@ -144,9 +144,11 @@ export function serviceNotAvailableError(): ApiRouteError {
 }
 
 export function duplicateMessage(type: DuplicateConflictType, pool: PoolSummaryCardContract): string {
+  // Stored names may already carry "حي" (e.g. "حي الشهباء") — avoid "حي حي الشهباء".
+  const place = /^حي\s/u.test(pool.neighborhood.trim()) ? pool.neighborhood.trim() : `حي ${pool.neighborhood.trim()}`;
   return type === "SAME_SERVICE"
-    ? `توجد جمعية مفتوحة لنفس الخدمة في حي ${pool.neighborhood} (${pool.title}) وما زال فيها متّسع، انضم إليها بدل فتح جمعية جديدة`
-    : `توجد جمعية مفتوحة من نفس الفئة في حي ${pool.neighborhood} (${pool.title}) وما زال فيها متّسع، يمكنك الانضمام إليها أو تأكيد فتح جمعية لخدمة مختلفة`;
+    ? `توجد جمعية مفتوحة لنفس الخدمة في ${place} (${pool.title}) وما زال فيها متّسع، انضم إليها بدل فتح جمعية جديدة`
+    : `توجد جمعية مفتوحة من نفس الفئة في ${place} (${pool.title}) وما زال فيها متّسع، يمكنك الانضمام إليها أو تأكيد فتح جمعية لخدمة مختلفة`;
 }
 
 export async function checkDuplicatePool(params: {

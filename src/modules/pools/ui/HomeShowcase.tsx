@@ -348,7 +348,7 @@ export function HomeShowcase() {
                     dir="ltr"
                     className="mt-1 font-mono tabular-nums text-2xl font-extrabold tracking-wider text-brand"
                   >
-                    JW-4829
+                    JW-XXXX
                   </p>
                 </div>
 
