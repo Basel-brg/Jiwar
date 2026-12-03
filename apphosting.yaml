@@ -23,7 +23,7 @@ env:
       - BUILD
       - RUNTIME
   - variable: NEXT_PUBLIC_APP_URL
-    value: https://jiwar-web--jiwar-sy-2026.europe-west4.hosted.app
+    value: https://jiwaro.com
     availability:
       - BUILD
       - RUNTIME
