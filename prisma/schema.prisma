@@ -132,6 +132,7 @@ model Pool {
   neighborhood          String
   normalizedLocationKey String
   pickupPoint           String
+  pickupWindow          String?
   imageUrl              String
   basePriceCents        Int
   maxUnits              Int
