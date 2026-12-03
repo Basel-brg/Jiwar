@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { AuthError, requireAnyAuth } from "@/lib/auth";
 import {
   handleRouteError,
   queryToObject,
@@ -44,11 +45,18 @@ export async function GET(req: Request): Promise<NextResponse> {
 
 export async function POST(req: Request): Promise<NextResponse> {
   try {
+    const session = await requireAnyAuth();
     const parsed = createBodySchema.safeParse(await readJsonBody(req));
     if (!parsed.success) return validationError(422, parsed.error);
-    const pool = await createPoolFromService(parsed.data);
+    const pool = await createPoolFromService({ ...parsed.data, creatorId: session.userId });
     return NextResponse.json({ pool }, { status: 201 });
   } catch (err: unknown) {
+    if (err instanceof AuthError) {
+      return NextResponse.json(
+        { error: "يجب تسجيل الدخول أو إنشاء حساب أولاً لفتح جمعية جديدة", code: "UNAUTHENTICATED" },
+        { status: err.status }
+      );
+    }
     return handleRouteError(err);
   }
 }

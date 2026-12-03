@@ -30,6 +30,13 @@ export async function POST(req: Request): Promise<Response> {
       select: { id: true, role: true, passwordHash: true },
     });
 
+    if (user !== null && user.passwordHash === null) {
+      return Response.json(
+        { error: "هذا الحساب مرتبط بتسجيل الدخول عبر Google أو Firebase. استخدم زر Google للدخول." },
+        { status: 401 }
+      );
+    }
+
     const hash = user?.passwordHash ?? (await getDummyHash());
     const ok = await verifyPassword(hash, parsed.data.password);
     if (user === null || !ok) {
@@ -38,13 +45,31 @@ export async function POST(req: Request): Promise<Response> {
 
     await setSessionCookie(user.id);
 
-    const home = user.role === "ADMIN" ? "/admin" : "/supplier";
-    const otherPortal = user.role === "ADMIN" ? "/supplier" : "/admin";
+    const home =
+      user.role === "ADMIN" ? "/admin" : user.role === "SUPPLIER" ? "/supplier" : "/suppliers";
     const requested = safeRedirectPath(parsed.data.redirect);
-    const useRequested =
-      requested !== null && requested !== otherPortal && !requested.startsWith(`${otherPortal}/`);
 
-    return Response.json({ role: user.role, redirectTo: useRequested ? requested : home });
+    const blockedPortal =
+      user.role === "ADMIN"
+        ? "/supplier"
+        : user.role === "SUPPLIER"
+          ? "/admin"
+          : null;
+
+    const isForbiddenTarget =
+      requested !== null &&
+      ((blockedPortal !== null &&
+        (requested === blockedPortal || requested.startsWith(`${blockedPortal}/`))) ||
+        (user.role === "USER" &&
+          (requested === "/admin" ||
+            requested.startsWith("/admin/") ||
+            requested === "/supplier" ||
+            requested.startsWith("/supplier/"))));
+
+    return Response.json({
+      role: user.role,
+      redirectTo: requested !== null && !isForbiddenTarget ? requested : home,
+    });
   } catch {
     return Response.json({ error: "تعذّر تسجيل الدخول حالياً، حاول مجدداً" }, { status: 500 });
   }

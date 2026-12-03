@@ -9,6 +9,7 @@ datasource db {
 }
 
 enum UserRole {
+  USER
   SUPPLIER
   ADMIN
 }
@@ -41,13 +42,30 @@ enum PoolStatus {
 }
 
 model AccountUser {
-  id           String    @id @default(cuid())
-  email        String    @unique
-  passwordHash String
-  role         UserRole
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  supplier     Supplier?
+  id             String          @id @default(cuid())
+  email          String          @unique
+  passwordHash   String?
+  displayName    String?
+  phone          String?
+  role           UserRole
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  supplier       Supplier?
+  authIdentities AuthIdentity[]
+  createdPools   Pool[]          @relation("PoolCreator")
+  participations Participation[]
+}
+
+model AuthIdentity {
+  id              String      @id @default(cuid())
+  userId          String
+  user            AccountUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider        String
+  externalSubject String
+  createdAt       DateTime    @default(now())
+
+  @@unique([provider, externalSubject])
+  @@index([userId])
 }
 
 model Supplier {
@@ -124,6 +142,8 @@ model Pool {
   service               SupplierService @relation(fields: [serviceId], references: [id], onDelete: Restrict)
   supplierId            String
   supplier              Supplier        @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  creatorId             String?
+  creator               AccountUser?    @relation("PoolCreator", fields: [creatorId], references: [id], onDelete: SetNull)
   title                 String
   description           String
   category              PoolCategory
@@ -149,6 +169,7 @@ model Pool {
   @@index([city, category, status])
   @@index([supplierId, status])
   @@index([serviceId, status])
+  @@index([creatorId])
 }
 
 model PriceTier {
@@ -165,7 +186,9 @@ model PriceTier {
 model Participation {
   id           String    @id @default(cuid())
   poolId       String
-  pool         Pool      @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  pool         Pool         @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  userId       String?
+  user         AccountUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
   neighborName String
   phone        String
   units        Int
@@ -175,6 +198,7 @@ model Participation {
   createdAt    DateTime  @default(now())
 
   @@index([poolId, createdAt])
+  @@index([userId, createdAt])
 }
 
 model PoolStatusLog {

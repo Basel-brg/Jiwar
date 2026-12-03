@@ -1,0 +1,17 @@
+{
+  "apphosting": {
+    "backendId": "jiwar-web",
+    "rootDir": "/",
+    "ignore": [
+      "node_modules",
+      ".git",
+      ".next",
+      ".env",
+      ".env.*",
+      "firebase-debug.log",
+      "firebase-debug.*.log",
+      "functions",
+      "tests"
+    ]
+  }
+}

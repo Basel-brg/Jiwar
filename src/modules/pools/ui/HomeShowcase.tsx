@@ -96,7 +96,13 @@ function parseCategoryParam(raw: string | null): CategoryFilter {
   return parsed.success ? parsed.data : "ALL";
 }
 
-export function HomeShowcase() {
+export interface HomeShowcaseProps {
+  /** "full" = landing page (hero + how-it-works + pools); "pools" = pools browser only. */
+  variant?: "full" | "pools";
+}
+
+export function HomeShowcase({ variant = "full" }: HomeShowcaseProps) {
+  const isPoolsOnly = variant === "pools";
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -256,158 +262,172 @@ export function HomeShowcase() {
 
   return (
     <div>
-      {/* Section 1 — Hero (cream) */}
-      <section className="bg-canvas">
-        <div className="mx-auto max-w-7xl px-4 pb-10 pt-2 sm:px-6 lg:px-8 lg:py-14">
-          <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
-            <div className="order-last lg:order-first">
-              <h1 className="text-3xl font-extrabold leading-[1.3] tracking-tight text-ink sm:text-5xl">
-                سوا بالحي..
-                <br />
-                <span className="whitespace-nowrap">السعر أرخص للجميع</span>
-              </h1>
+      {!isPoolsOnly && (
+        <>
+          {/* Section 1 — Hero (cream) */}
+          <section className="bg-canvas">
+            <div className="mx-auto max-w-7xl px-4 pb-10 pt-2 sm:px-6 lg:px-8 lg:py-14">
+              <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
+                <div className="order-last lg:order-first">
+                  <h1 className="text-3xl font-extrabold leading-[1.3] tracking-tight text-ink sm:text-5xl">
+                    سوا بالحي..
+                    <br />
+                    <span className="whitespace-nowrap">السعر أرخص للجميع</span>
+                  </h1>
 
-              <p className="mt-4 hidden text-base leading-relaxed text-ink sm:text-lg lg:block">
-                جوار يجمع طلبات الجيران لشراء الأساسيات بسعر الجملة.
-              </p>
+                  <p className="mt-4 hidden text-base leading-relaxed text-ink sm:text-lg lg:block">
+                    جوار يجمع طلبات الجيران لشراء الأساسيات بسعر الجملة.
+                  </p>
 
-              <form
-                onSubmit={handleHeroSearchSubmit}
-                role="search"
-                className="mt-6 space-y-3 lg:hidden"
-              >
-                <div className="relative">
-                  <label htmlFor="hero-neighborhood-search" className="sr-only">
-                    ابحث عن حيك
-                  </label>
-                  <Search
-                    aria-hidden="true"
-                    className="pointer-events-none absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted"
-                  />
-                  <input
-                    id="hero-neighborhood-search"
-                    type="text"
-                    list="jiwar-neighborhood-suggestions"
-                    value={neighborhoodInput}
-                    onChange={(e) => setNeighborhoodInput(e.target.value)}
-                    placeholder="ابحث عن حيك"
-                    className="w-full rounded-xl border border-border bg-surface py-3.5 ps-11 pe-4 text-sm text-ink placeholder:text-ink-muted"
-                  />
-                </div>
+                  <form
+                    onSubmit={handleHeroSearchSubmit}
+                    role="search"
+                    className="mt-6 space-y-3 lg:hidden"
+                  >
+                    <div className="relative">
+                      <label
+                        htmlFor="hero-neighborhood-search"
+                        className="sr-only"
+                      >
+                        ابحث عن حيك
+                      </label>
+                      <Search
+                        aria-hidden="true"
+                        className="pointer-events-none absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted"
+                      />
+                      <input
+                        id="hero-neighborhood-search"
+                        type="text"
+                        list="jiwar-neighborhood-suggestions"
+                        value={neighborhoodInput}
+                        onChange={(e) => setNeighborhoodInput(e.target.value)}
+                        placeholder="ابحث عن حيك"
+                        className="w-full rounded-xl border border-border bg-surface py-3.5 ps-11 pe-4 text-sm text-ink placeholder:text-ink-muted"
+                      />
+                    </div>
 
-                <div className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-3">
-                  <div>
-                    <p className="text-sm font-semibold text-ink">
-                      كود استلام فريد
-                    </p>
-                    <p
-                      dir="ltr"
-                      className="mt-0.5 text-start font-mono text-base font-bold tabular-nums text-ink"
+                    <div className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-3">
+                      <div>
+                        <p className="text-sm font-semibold text-ink">
+                          كود استلام فريد
+                        </p>
+                        <p
+                          dir="ltr"
+                          className="mt-0.5 text-start font-mono text-base font-bold tabular-nums text-ink"
+                        >
+                          JW-XXXX
+                        </p>
+                      </div>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className="h-4 w-4 text-ink-muted"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="pressable w-full rounded-xl bg-brand px-6 py-3.5 text-base font-bold text-surface hover:bg-brand-hover"
                     >
-                      JW-XXXX
-                    </p>
-                  </div>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className="h-4 w-4 text-ink-muted"
-                  />
-                </div>
+                      استكشف الجمعيات
+                    </button>
+                  </form>
 
-                <button
-                  type="submit"
-                  className="pressable w-full rounded-xl bg-brand px-6 py-3.5 text-base font-bold text-surface hover:bg-brand-hover"
-                >
-                  استكشف الجمعيات
-                </button>
-              </form>
+                  <a
+                    href="#active-pools"
+                    className="pressable mt-7 hidden w-fit items-center rounded-xl bg-brand px-8 py-3.5 text-base font-bold text-surface hover:bg-brand-hover lg:inline-flex"
+                  >
+                    استكشف الجمعيات
+                  </a>
 
-              <a
-                href="#active-pools"
-                className="pressable mt-7 hidden w-fit items-center rounded-xl bg-brand px-8 py-3.5 text-base font-bold text-surface hover:bg-brand-hover lg:inline-flex"
-              >
-                استكشف الجمعيات
-              </a>
-
-              <p className="mt-3 text-center text-xs font-medium text-ink lg:text-start lg:ps-4">
-                انضم لجيرانك ووفر أكثر
-              </p>
-            </div>
-
-            <div className="order-first lg:order-last">
-              <HeroPhoneShowcase />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Section 2 — "كيف بيشتغل جوار" (white) */}
-      <section className="bg-surface">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
-          <div>
-            <h2 className="sr-only text-3xl font-bold text-ink lg:not-sr-only lg:text-4xl">
-              كيف بيشتغل جوار
-            </h2>
-            <p className="mt-2 hidden max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base lg:block">
-              نجمع طلبات الجيران في جمعية واحدة، فنشتري الأساسيات بسعر الجملة
-              ويصير السعر أرخص على الجميع.
-            </p>
-          </div>
-
-          {/* Mobile: vertical timeline */}
-          <ol className="relative lg:hidden">
-            {TIMELINE_STEPS.map((step, index) => (
-              <li key={step.title} className="relative flex gap-3 pb-7 last:pb-0">
-                {index < TIMELINE_STEPS.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-0 start-[15px] top-9 border-s-2 border-dashed border-border"
-                  />
-                )}
-                <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-subtle text-brand">
-                  <CheckCircle2 aria-hidden="true" className="h-5 w-5" />
-                </span>
-                <div>
-                  <h3 className="text-lg font-bold text-ink">{step.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-                    {step.text}
+                  <p className="mt-3 text-center text-xs font-medium text-ink lg:text-start lg:ps-4">
+                    انضم لجيرانك ووفر أكثر
                   </p>
                 </div>
-              </li>
-            ))}
-          </ol>
 
-          {/* Desktop: bordered card */}
-          <div className="mt-8 hidden overflow-hidden rounded-3xl border border-border bg-surface lg:grid lg:grid-cols-2">
-            <div className="flex flex-col justify-center p-10">
-              <h3 className="text-3xl font-bold text-ink">ابحث عن حيك</h3>
-              <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-muted">
-                ابحث عن الجوار القريب منك هو أول خطوة.
-              </p>
+                <div className="order-first lg:order-last">
+                  <HeroPhoneShowcase />
+                </div>
+              </div>
+            </div>
+          </section>
 
-              <ol className="mt-8 grid grid-cols-3 gap-4">
-                {CARD_STEPS.map((text, index) => (
-                  <li key={text} className="space-y-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-subtle text-sm font-bold tabular-nums text-ink">
-                      {index + 1}
+          {/* Section 2 — "كيف بيشتغل جوار" (white) */}
+          <section className="bg-surface">
+            <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+              <div>
+                <h2 className="sr-only text-3xl font-bold text-ink lg:not-sr-only lg:text-4xl">
+                  كيف بيشتغل جوار
+                </h2>
+                <p className="mt-2 hidden max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base lg:block">
+                  نجمع طلبات الجيران في جمعية واحدة، فنشتري الأساسيات بسعر
+                  الجملة ويصير السعر أرخص على الجميع.
+                </p>
+              </div>
+
+              {/* Mobile: vertical timeline */}
+              <ol className="relative lg:hidden">
+                {TIMELINE_STEPS.map((step, index) => (
+                  <li
+                    key={step.title}
+                    className="relative flex gap-3 pb-7 last:pb-0"
+                  >
+                    {index < TIMELINE_STEPS.length - 1 && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 start-[15px] top-9 border-s-2 border-dashed border-border"
+                      />
+                    )}
+                    <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-subtle text-brand">
+                      <CheckCircle2 aria-hidden="true" className="h-5 w-5" />
                     </span>
-                    <p className="text-xs leading-relaxed text-ink">{text}</p>
+                    <div>
+                      <h3 className="text-lg font-bold text-ink">
+                        {step.title}
+                      </h3>
+                      <p className="mt-1 text-sm leading-relaxed text-ink-muted">
+                        {step.text}
+                      </p>
+                    </div>
                   </li>
                 ))}
               </ol>
-            </div>
 
-            <div className="relative min-h-[320px]">
-              <Image
-                src="/images/pools/mouneh-olive.jpg"
-                alt="جيران يتشاركون صناديق المونة في الحي"
-                fill
-                sizes="(min-width: 1024px) 560px, 100vw"
-                className="rounded-3xl object-cover p-3"
-              />
+              {/* Desktop: bordered card */}
+              <div className="mt-8 hidden overflow-hidden rounded-3xl border border-border bg-surface lg:grid lg:grid-cols-2">
+                <div className="flex flex-col justify-center p-10">
+                  <h3 className="text-3xl font-bold text-ink">ابحث عن حيك</h3>
+                  <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-muted">
+                    ابحث عن الجوار القريب منك هو أول خطوة.
+                  </p>
+
+                  <ol className="mt-8 grid grid-cols-3 gap-4">
+                    {CARD_STEPS.map((text, index) => (
+                      <li key={text} className="space-y-2">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-subtle text-sm font-bold tabular-nums text-ink">
+                          {index + 1}
+                        </span>
+                        <p className="text-xs leading-relaxed text-ink">
+                          {text}
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                <div className="relative min-h-[320px]">
+                  <Image
+                    src="/images/pools/mouneh-olive.jpg"
+                    alt="جيران يتشاركون صناديق المونة في الحي"
+                    fill
+                    sizes="(min-width: 1024px) 560px, 100vw"
+                    className="rounded-3xl object-cover p-3"
+                  />
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        </>
+      )}
 
       {/* Section 3 — Active Neighborhood Pools (`id="active-pools"`) */}
       <section
@@ -416,9 +436,15 @@ export function HomeShowcase() {
       >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h2 className="text-2xl font-bold text-ink sm:text-3xl">
-              حملات الأحياء المفتوحة
-            </h2>
+            {isPoolsOnly ? (
+              <h1 className="text-2xl font-bold text-ink sm:text-3xl">
+                حملات الأحياء المفتوحة
+              </h1>
+            ) : (
+              <h2 className="text-2xl font-bold text-ink sm:text-3xl">
+                حملات الأحياء المفتوحة
+              </h2>
+            )}
             <p className="mt-1.5 text-sm text-ink-muted sm:text-base">
               اختر مدينتك وحيك للانضمام لحملة جيرانك.
             </p>

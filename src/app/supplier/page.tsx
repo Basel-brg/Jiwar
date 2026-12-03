@@ -26,6 +26,7 @@ export default async function SupplierPage({
   const session = await getSessionUser();
   if (session === null) redirect("/login?redirect=/supplier");
   if (session.role === "ADMIN") redirect("/admin");
+  if (session.role !== "SUPPLIER") redirect("/my-orders");
 
   const profile = await getSupplierProfile(session.supplierId);
   if (profile === null) redirect("/login?redirect=/supplier");

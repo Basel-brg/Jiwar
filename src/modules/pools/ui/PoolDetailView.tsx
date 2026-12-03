@@ -31,8 +31,15 @@ import {
 } from "@/modules/pools/ui/public-api";
 import type { PoolStatus } from "@/types/contracts";
 
+interface PoolViewer {
+  isAuthenticated: boolean;
+  displayName: string | null;
+  phone: string | null;
+}
+
 interface PoolDetailViewProps {
   slug: string;
+  viewer?: PoolViewer;
 }
 
 function getStatusBadgeStyle(status: PoolStatus): string {
@@ -48,7 +55,7 @@ function getStatusBadgeStyle(status: PoolStatus): string {
   }
 }
 
-export function PoolDetailView({ slug }: PoolDetailViewProps) {
+export function PoolDetailView({ slug, viewer }: PoolDetailViewProps) {
   const [pool, setPool] = useState<PoolDetailViewContract | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -362,6 +369,9 @@ export function PoolDetailView({ slug }: PoolDetailViewProps) {
           ) : (
             <JoinPoolPanel
               pool={pool}
+              isAuthenticated={viewer?.isAuthenticated ?? false}
+              defaultNeighborName={viewer?.displayName ?? ""}
+              defaultPhone={viewer?.phone ?? ""}
               onPreviewUnitsChange={handlePreviewUnitsChange}
               onOptimisticJoinStart={handleOptimisticJoinStart}
               onOptimisticJoinRollback={handleOptimisticJoinRollback}

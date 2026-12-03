@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { getSessionUser } from "@/lib/auth";
 import { PoolDetailView } from "@/modules/pools/ui/PoolDetailView";
 import { getPoolDetailBySlug } from "@/modules/pools/server/queries";
+
+export const dynamic = "force-dynamic";
 
 interface PoolPageProps {
   params: Promise<{ slug: string }>;
@@ -36,6 +39,15 @@ export async function generateMetadata({
 }
 
 export default async function PoolDetailPage({ params }: PoolPageProps) {
-  const { slug } = await params;
-  return <PoolDetailView slug={slug} />;
+  const [{ slug }, session] = await Promise.all([params, getSessionUser()]);
+  return (
+    <PoolDetailView
+      slug={slug}
+      viewer={{
+        isAuthenticated: session !== null,
+        displayName: session?.displayName ?? null,
+        phone: session?.phone ?? null,
+      }}
+    />
+  );
 }
