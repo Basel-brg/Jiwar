@@ -26,7 +26,7 @@ export async function POST(req: Request): Promise<Response> {
     return {
       docType: doc.docType,
       title: doc.title,
-      fileDataUrl: doc.fileDataUrl,
+      fileUrl: doc.fileDataUrl,
       mimeType: doc.mimeType,
       fileSizeBytes: payload === null ? doc.fileSizeBytes : base64DecodedBytes(payload.base64),
     };

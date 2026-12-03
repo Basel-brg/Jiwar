@@ -21,7 +21,7 @@ export async function POST(req: Request): Promise<Response> {
           supplierId: session.supplierId,
           docType: d.docType,
           title: d.title,
-          fileDataUrl: d.fileDataUrl,
+          fileUrl: d.fileDataUrl,
           mimeType: d.mimeType,
           fileSizeBytes: d.fileSizeBytes,
         },
