@@ -25,6 +25,9 @@ import {
 
 interface JoinPoolPanelProps {
   pool: PoolDetailViewContract;
+  isAuthenticated?: boolean;
+  defaultNeighborName?: string;
+  defaultPhone?: string;
   onPreviewUnitsChange: (previewUnits: number) => void;
   onOptimisticJoinStart: (units: number) => void;
   onOptimisticJoinRollback: () => void;
@@ -39,6 +42,9 @@ interface FieldErrors {
 
 export function JoinPoolPanel({
   pool,
+  isAuthenticated = false,
+  defaultNeighborName = "",
+  defaultPhone = "",
   onPreviewUnitsChange,
   onOptimisticJoinStart,
   onOptimisticJoinRollback,
@@ -48,8 +54,8 @@ export function JoinPoolPanel({
   const maxSelectableUnits = Math.min(20, remainingUnits);
   const isJoinable = pool.status === "OPEN" && remainingUnits > 0;
 
-  const [neighborName, setNeighborName] = useState<string>("");
-  const [phone, setPhone] = useState<string>("");
+  const [neighborName, setNeighborName] = useState<string>(defaultNeighborName);
+  const [phone, setPhone] = useState<string>(defaultPhone);
   const [units, setUnits] = useState<number>(1);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -61,12 +67,69 @@ export function JoinPoolPanel({
       : 0;
 
   useEffect(() => {
-    if (!isJoinable) {
+    if (!isJoinable || !isAuthenticated) {
       onPreviewUnitsChange(0);
       return;
     }
     onPreviewUnitsChange(clampedUnits);
-  }, [isJoinable, clampedUnits, onPreviewUnitsChange]);
+  }, [isJoinable, isAuthenticated, clampedUnits, onPreviewUnitsChange]);
+
+  if (isJoinable && !isAuthenticated) {
+    const returnUrl = encodeURIComponent(`/pools/${pool.slug}`);
+    return (
+      <section
+        aria-label="يلزم تسجيل الدخول للانضمام للجمعية"
+        className="rounded-2xl border border-border bg-surface p-6"
+      >
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
+            <UserCheck className="h-5 w-5" />
+          </span>
+          <div className="flex-1">
+            <h2 className="text-lg font-bold text-ink">
+              أنشئ حساباً أو سجّل دخولك للانضمام
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+              لضمان جدية الحجوزات وتتبّع حالة توصيل الجمعية بعد اكتمال العدد، يلزم
+              تسجيل الدخول بحساب جِوار (عبر البريد الإلكتروني أو Google) قبل حجز
+              حصتك.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 rounded-xl bg-surface-subtle/70 p-3.5 text-xs text-ink-muted">
+          <div className="flex items-center justify-between gap-2">
+            <span>السعر الحالي للحصة</span>
+            <span className="tabular-nums text-sm font-bold text-brand">
+              {formatUsdFromCents(pool.pricing.activePriceCents)}
+            </span>
+          </div>
+          <div className="mt-1.5 flex items-center justify-between gap-2">
+            <span>الحصص المتبقية</span>
+            <span className="tabular-nums font-semibold text-ink">
+              {remainingUnits} من {pool.maxUnits} {pool.unitLabel}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-col gap-2.5">
+          <Link
+            href={`/login?mode=register&redirect=${returnUrl}`}
+            className="pressable inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-canvas hover:bg-brand-hover"
+          >
+            إنشاء حساب جديد للانضمام
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+          <Link
+            href={`/login?redirect=${returnUrl}`}
+            className="pressable inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-semibold text-ink hover:border-brand/50"
+          >
+            لديّ حساب بالفعل — تسجيل الدخول
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   if (!isJoinable) {
     return (

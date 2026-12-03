@@ -98,10 +98,29 @@ export async function clearSessionCookie(): Promise<void> {
 // ---------- Session resolution ----------
 
 export type SessionUser =
-  | { userId: string; email: string; role: "ADMIN"; supplierId: null; supplierStatus: null }
   | {
       userId: string;
       email: string;
+      displayName: string | null;
+      phone: string | null;
+      role: "USER";
+      supplierId: null;
+      supplierStatus: null;
+    }
+  | {
+      userId: string;
+      email: string;
+      displayName: string | null;
+      phone: string | null;
+      role: "ADMIN";
+      supplierId: null;
+      supplierStatus: null;
+    }
+  | {
+      userId: string;
+      email: string;
+      displayName: string | null;
+      phone: string | null;
       role: "SUPPLIER";
       supplierId: string;
       supplierStatus: SupplierVerificationStatus;
@@ -118,19 +137,42 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     select: {
       id: true,
       email: true,
+      displayName: true,
+      phone: true,
       role: true,
-      supplier: { select: { id: true, verificationStatus: true } },
+      supplier: { select: { id: true, verificationStatus: true, contactName: true, phone: true } },
     },
   });
   if (user === null) return null;
 
+  if (user.role === "USER") {
+    return {
+      userId: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      phone: user.phone,
+      role: "USER",
+      supplierId: null,
+      supplierStatus: null,
+    };
+  }
   if (user.role === "ADMIN") {
-    return { userId: user.id, email: user.email, role: "ADMIN", supplierId: null, supplierStatus: null };
+    return {
+      userId: user.id,
+      email: user.email,
+      displayName: user.displayName ?? "مدير جِوار",
+      phone: user.phone,
+      role: "ADMIN",
+      supplierId: null,
+      supplierStatus: null,
+    };
   }
   if (user.supplier === null) return null;
   return {
     userId: user.id,
     email: user.email,
+    displayName: user.displayName ?? user.supplier.contactName,
+    phone: user.phone ?? user.supplier.phone,
     role: "SUPPLIER",
     supplierId: user.supplier.id,
     supplierStatus: user.supplier.verificationStatus,
@@ -145,13 +187,22 @@ export class AuthError extends Error {
 
 type RequireOptions =
   | { role: "ADMIN" }
-  | { role: "SUPPLIER"; approvedOnly?: boolean };
+  | { role: "SUPPLIER"; approvedOnly?: boolean }
+  | { role: "USER" };
+
+/** Requires any authenticated account (USER, SUPPLIER, or ADMIN). */
+export async function requireAnyAuth(): Promise<SessionUser> {
+  const session = await getSessionUser();
+  if (session === null) throw new AuthError(401, "UNAUTHENTICATED");
+  return session;
+}
 
 /**
  * Guard for Route Handlers. Throws AuthError(401|403); catch it with `authErrorResponse`.
  *   const session = await requireAuth({ role: "SUPPLIER", approvedOnly: true });
  */
 export async function requireAuth(opts: { role: "ADMIN" }): Promise<Extract<SessionUser, { role: "ADMIN" }>>;
+export async function requireAuth(opts: { role: "USER" }): Promise<Extract<SessionUser, { role: "USER" }>>;
 export async function requireAuth(opts: {
   role: "SUPPLIER";
   approvedOnly?: boolean;

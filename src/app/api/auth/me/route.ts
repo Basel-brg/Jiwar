@@ -1,6 +1,8 @@
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(): Promise<Response> {
   try {
     const session = await getSessionUser();
@@ -8,7 +10,22 @@ export async function GET(): Promise<Response> {
       return Response.json({ error: "UNAUTHENTICATED" }, { status: 401 });
     }
     if (session.role === "ADMIN") {
-      return Response.json({ userId: session.userId, email: session.email, role: "ADMIN" });
+      return Response.json({
+        userId: session.userId,
+        email: session.email,
+        displayName: session.displayName,
+        phone: session.phone,
+        role: "ADMIN",
+      });
+    }
+    if (session.role === "USER") {
+      return Response.json({
+        userId: session.userId,
+        email: session.email,
+        displayName: session.displayName,
+        phone: session.phone,
+        role: "USER",
+      });
     }
     const supplier = await prisma.supplier.findUnique({
       where: { id: session.supplierId },
@@ -17,6 +34,8 @@ export async function GET(): Promise<Response> {
     return Response.json({
       userId: session.userId,
       email: session.email,
+      displayName: session.displayName,
+      phone: session.phone,
       role: "SUPPLIER",
       supplierId: session.supplierId,
       supplierStatus: session.supplierStatus,

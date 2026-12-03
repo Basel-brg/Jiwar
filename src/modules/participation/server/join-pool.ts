@@ -9,6 +9,7 @@ export interface JoinPoolInput {
   neighborName: string;
   phone: string;
   units: number;
+  userId?: string;
 }
 
 interface CreatedParticipation {
@@ -87,6 +88,7 @@ export async function joinPool(slug: string, input: JoinPoolInput): Promise<Join
         const created = await tx.participation.create({
           data: {
             poolId: pool.id,
+            userId: input.userId ?? null,
             neighborName: input.neighborName,
             phone: input.phone,
             units: input.units,

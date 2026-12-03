@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["argon2", "firebase-admin"],
   images: {
     remotePatterns: [
       {

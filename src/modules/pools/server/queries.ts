@@ -202,6 +202,7 @@ export interface CreatePoolInput {
   pickupPoint: string;
   expiresInHours: number;
   confirmDistinctService: boolean;
+  creatorId?: string;
 }
 
 export async function createPoolFromService(input: CreatePoolInput): Promise<PoolDetailContract> {
@@ -243,6 +244,7 @@ export async function createPoolFromService(input: CreatePoolInput): Promise<Poo
               slug: buildSlug(service.category),
               serviceId: service.id,
               supplierId: service.supplierId,
+              creatorId: input.creatorId ?? null,
               title: service.title,
               description: service.description,
               category: service.category,

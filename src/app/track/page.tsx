@@ -4,11 +4,14 @@ import {
   TrackBookingSkeleton,
   TrackBookingView,
 } from "@/modules/participation/ui/TrackBookingView";
+import { AwaitingDeliveryPoolsSection } from "@/modules/participation/ui/AwaitingDeliveryPoolsSection";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "تتبع كود الاستلام",
+  title: "تتبع كود الاستلام والتجمعات المكتملة",
   description:
-    "تتبّع حالة حجزك في جمعية الحي عبر كود الاستلام JW-XXXX، وراجع السعر النهائي بعد الخصم والخط الزمني للتسليم.",
+    "تتبّع حالة حجزك في جمعية الحي عبر كود الاستلام JW-XXXX، واستعرض التجمّعات المكتملة في انتظار التوصيل.",
 };
 
 function TrackPageFallback() {
@@ -32,8 +35,13 @@ function TrackPageFallback() {
 
 export default function TrackPage() {
   return (
-    <Suspense fallback={<TrackPageFallback />}>
-      <TrackBookingView />
-    </Suspense>
+    <>
+      <Suspense fallback={<TrackPageFallback />}>
+        <TrackBookingView />
+      </Suspense>
+      <Suspense fallback={null}>
+        <AwaitingDeliveryPoolsSection />
+      </Suspense>
+    </>
   );
 }
