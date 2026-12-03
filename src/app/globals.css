@@ -100,26 +100,6 @@ h1, h2, h3, h4 {
   transform: scale(0.97);
 }
 
-@keyframes jiwar-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-.animate-jiwar-float {
-  animation: jiwar-float 5s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-jiwar-float {
-    animation: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .pressable,
   .ring-arc-transition {

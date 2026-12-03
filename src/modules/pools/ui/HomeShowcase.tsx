@@ -266,9 +266,9 @@ export function HomeShowcase({ variant = "full" }: HomeShowcaseProps) {
         <>
           {/* Section 1 — Hero (cream) */}
           <section className="bg-canvas">
-            <div className="mx-auto max-w-7xl px-4 pb-10 pt-2 sm:px-6 lg:px-8 lg:py-14">
+            <div className="mx-auto max-w-7xl px-4 pb-10 pt-2 sm:px-6 lg:px-8 lg:pb-0 lg:pt-10">
               <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
-                <div className="order-last lg:order-first">
+                <div className="order-last lg:order-first lg:pb-10">
                   <h1 className="text-3xl font-extrabold leading-[1.3] tracking-tight text-ink sm:text-5xl">
                     سوا بالحي..
                     <br />
@@ -344,7 +344,7 @@ export function HomeShowcase({ variant = "full" }: HomeShowcaseProps) {
                   </p>
                 </div>
 
-                <div className="order-first lg:order-last">
+                <div className="order-first lg:order-last lg:self-end">
                   <HeroPhoneShowcase />
                 </div>
               </div>
@@ -416,10 +416,10 @@ export function HomeShowcase({ variant = "full" }: HomeShowcaseProps) {
 
                 <div className="relative min-h-[320px]">
                   <Image
-                    src="/images/pools/mouneh-olive.jpg"
-                    alt="جيران يتشاركون صناديق المونة في الحي"
+                    src="/images/home/neighbors-sharing-mouneh.webp"
+                    alt="جيران بحارة شامية يتشاركون كراتين المونة فيها خضار وخبز وزيت ومي"
                     fill
-                    sizes="(min-width: 1024px) 560px, 100vw"
+                    sizes="(min-width: 1024px) 640px, 100vw"
                     className="rounded-3xl object-cover p-3"
                   />
                 </div>
