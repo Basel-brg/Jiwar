@@ -57,6 +57,13 @@ if (process.env.NODE_ENV === "production" && process.env.ALLOW_PROD_SEED !== "1"
 
 // ───────────────────────── Helpers ─────────────────────────
 
+/**
+ * `--append`: add any missing seed suppliers/services/pools WITHOUT wiping real
+ * users, suppliers, pools or participations. Existing rows are matched by
+ * supplier email, (supplier, service title) and pool slug.
+ */
+const APPEND_MODE = process.argv.includes("--append");
+
 const HOUR_MS = 3_600_000;
 const MINUTE_MS = 60_000;
 const NOW = Date.now();
@@ -187,6 +194,91 @@ const SUPPLIERS: readonly SupplierSeed[] = [
     ],
   },
   {
+    key: "nour",
+    email: "nour@suppliers.jiwar.sy",
+    companyName: "نور الشام للطاقة البديلة",
+    contactName: "مهند العطار",
+    phone: "0944318760",
+    citiesCovered: ["دمشق", "السويداء", "درعا"],
+    bio: "تركيب إنفرترات هجينة وسخانات مياه شمسية للأبنية السكنية، مع فريق فني يزور الحي للتركيب والضبط وكفالة صيانة سنة كاملة.",
+    status: SupplierVerificationStatus.APPROVED,
+    docs: [
+      { type: LegalDocumentType.COMMERCIAL_REGISTRY, title: "السجل التجاري — دمشق", pdfTitle: "Commercial Registry - Damascus" },
+      { type: LegalDocumentType.OPERATING_LICENSE, title: "ترخيص تركيب أنظمة الطاقة الشمسية", pdfTitle: "Operating License - Solar Installation" },
+      { type: LegalDocumentType.TAX_ID, title: "الرقم الضريبي", pdfTitle: "Tax ID Certificate" },
+    ],
+  },
+  {
+    key: "wadi",
+    email: "wadi@suppliers.jiwar.sy",
+    companyName: "غاز ووقود الوادي",
+    contactName: "عبد الله السقا",
+    phone: "0933907415",
+    citiesCovered: ["حمص", "حماة", "طرطوس"],
+    bio: "تبديل جرار الغاز المنزلي بوزن مضمون ومختوم، وتوريد حطب السنديان المجفف للتدفئة بالطن إلى مداخل الأحياء.",
+    status: SupplierVerificationStatus.APPROVED,
+    docs: [
+      { type: LegalDocumentType.COMMERCIAL_REGISTRY, title: "السجل التجاري — حمص", pdfTitle: "Commercial Registry - Homs" },
+      { type: LegalDocumentType.OPERATING_LICENSE, title: "ترخيص معتمد لتوزيع الغاز المنزلي", pdfTitle: "Operating License - LPG Distribution" },
+    ],
+  },
+  {
+    key: "sahel",
+    email: "sahel@suppliers.jiwar.sy",
+    companyName: "خيرات الساحل للمواد الغذائية",
+    contactName: "علا ديب",
+    phone: "0955271390",
+    citiesCovered: ["اللاذقية", "طرطوس"],
+    bio: "مستودع مواد غذائية بالجملة قرب مرفأ اللاذقية: أرز وسكر وبقوليات بأكياس مختومة وتسليم لنقطة واحدة في الحي.",
+    status: SupplierVerificationStatus.APPROVED,
+    docs: [
+      { type: LegalDocumentType.COMMERCIAL_REGISTRY, title: "السجل التجاري — اللاذقية", pdfTitle: "Commercial Registry - Latakia" },
+      { type: LegalDocumentType.OPERATING_LICENSE, title: "ترخيص تجارة المواد الغذائية بالجملة", pdfTitle: "Operating License - Wholesale Food" },
+    ],
+  },
+  {
+    key: "hauran",
+    email: "hauran@suppliers.jiwar.sy",
+    companyName: "بيدر حوران",
+    contactName: "فراس المحاميد",
+    phone: "0988650127",
+    citiesCovered: ["درعا", "السويداء", "دمشق"],
+    bio: "قمح حوراني بلدي من البيادر مباشرة، وعسل جبلي من مناحل السويداء، مغربل ومعبأ بأكياس وعبوات نظيفة.",
+    status: SupplierVerificationStatus.APPROVED,
+    docs: [
+      { type: LegalDocumentType.COMMERCIAL_REGISTRY, title: "السجل التجاري — درعا", pdfTitle: "Commercial Registry - Daraa" },
+      { type: LegalDocumentType.OPERATING_LICENSE, title: "ترخيص تجارة المنتجات الزراعية", pdfTitle: "Operating License - Agricultural Products" },
+    ],
+  },
+  {
+    key: "tishreen",
+    email: "tishreen@suppliers.jiwar.sy",
+    companyName: "دار تشرين للمستلزمات الجامعية",
+    contactName: "ميس حسن",
+    phone: "0966482035",
+    citiesCovered: ["اللاذقية", "حلب", "حمص"],
+    bio: "مستلزمات طلاب الطب والهندسة بسعر المستودع: مراييل مخبر وسماعات طبية وآلات حاسبة علمية مسموحة بالامتحانات.",
+    status: SupplierVerificationStatus.APPROVED,
+    docs: [
+      { type: LegalDocumentType.COMMERCIAL_REGISTRY, title: "السجل التجاري — اللاذقية", pdfTitle: "Commercial Registry - Latakia" },
+      { type: LegalDocumentType.OPERATING_LICENSE, title: "ترخيص بيع مستلزمات طبية وتعليمية", pdfTitle: "Operating License - Medical & Educational Supplies" },
+    ],
+  },
+  {
+    key: "suspended",
+    email: "furat@suppliers.jiwar.sy",
+    companyName: "مؤسسة الفرات للمحروقات",
+    contactName: "أنس الحسين",
+    phone: "0999418302",
+    citiesCovered: ["دير الزور", "الرقة"],
+    bio: "توزيع مازوت وكاز بالصهاريج في المنطقة الشرقية.",
+    status: SupplierVerificationStatus.SUSPENDED,
+    rejectionReason: "عُلّق الحساب مؤقتاً بعد شكاوى من الجيران حول نقص الكميات في عدّاد الصهريج، بانتظار تقرير المعايرة.",
+    docs: [
+      { type: LegalDocumentType.COMMERCIAL_REGISTRY, title: "السجل التجاري — دير الزور", pdfTitle: "Commercial Registry - Deir ez-Zor" },
+    ],
+  },
+  {
     key: "pending",
     email: "barada@suppliers.jiwar.sy",
     companyName: "مؤسسة بردى للتوريدات الغذائية",
@@ -256,7 +348,7 @@ const SERVICES: readonly ServiceSeed[] = [
       "ألواح بكفاءة عالية وضمان إنتاج 12 سنة، مع قاعدة تثبيت معدنية مجلفنة تناسب أسطح الأبنية.",
     category: PoolCategory.SOLAR,
     unitLabel: "لوح 550 واط",
-    imageUrl: "/images/pools/solar-battery.jpg",
+    imageUrl: "/images/pools/solar-panel.jpg",
     basePriceCents: 21000,
     maxUnits: 12,
     tiers: [
@@ -314,6 +406,159 @@ const SERVICES: readonly ServiceSeed[] = [
       { minUnits: 1, priceCents: 3800 },
       { minUnits: 8, priceCents: 3100 },
       { minUnits: 15, priceCents: 2600 },
+    ],
+  },
+  {
+    key: "inverter",
+    supplierKey: "nour",
+    title: "إنفرتر هجين 5 كيلو واط مع تركيب وضبط داخل المنزل",
+    description:
+      "إنفرتر هجين موجة جيبية نقية يشغّل البراد والغسالة، يشمل التركيب والتمديد وضبط أولوية الشحن من فني المورّد داخل الحي.",
+    category: PoolCategory.SOLAR,
+    unitLabel: "إنفرتر 5kW",
+    imageUrl: "/images/pools/solar-inverter.jpg",
+    basePriceCents: 39000,
+    maxUnits: 8,
+    tiers: [
+      { minUnits: 1, priceCents: 36500 },
+      { minUnits: 3, priceCents: 33500 },
+      { minUnits: 6, priceCents: 30500 },
+    ],
+  },
+  {
+    key: "heater",
+    supplierKey: "nour",
+    title: "سخان مياه شمسي 200 لتر مع خزان معزول وتركيب على السطح",
+    description:
+      "أنابيب مفرّغة وخزان ستانلس معزول يكفي عائلة من 5 أشخاص، مع قاعدة تثبيت على السطح وتوصيل على خط المياه.",
+    category: PoolCategory.SOLAR,
+    unitLabel: "سخان 200 لتر",
+    imageUrl: "/images/pools/solar-water-heater.jpg",
+    basePriceCents: 26000,
+    maxUnits: 10,
+    tiers: [
+      { minUnits: 1, priceCents: 24000 },
+      { minUnits: 4, priceCents: 21500 },
+      { minUnits: 8, priceCents: 19000 },
+    ],
+  },
+  {
+    key: "gas",
+    supplierKey: "wadi",
+    title: "تبديل جرة غاز منزلي 10 كغ بوزن مختوم",
+    description:
+      "سيارة التوزيع تصل لنقطة واحدة في الحي، تُوزن كل جرة أمام صاحبها وتُفحص الصمّامة ضد التسريب قبل التسليم.",
+    category: PoolCategory.FUEL,
+    unitLabel: "جرة 10 كغ",
+    imageUrl: "/images/pools/gas-cylinders.jpg",
+    basePriceCents: 1600,
+    maxUnits: 40,
+    tiers: [
+      { minUnits: 1, priceCents: 1450 },
+      { minUnits: 15, priceCents: 1300 },
+      { minUnits: 30, priceCents: 1150 },
+    ],
+  },
+  {
+    key: "firewood",
+    supplierKey: "wadi",
+    title: "حطب سنديان مجفف للتدفئة — نصف طن مقطّع",
+    description:
+      "حطب سنديان ناشف من ريف حمص الغربي، مقطّع بطول المدفأة ومحمّل بشاحنة واحدة للحي مع وزن بالقبان.",
+    category: PoolCategory.FUEL,
+    unitLabel: "نصف طن",
+    imageUrl: "/images/pools/firewood.jpg",
+    basePriceCents: 9000,
+    maxUnits: 16,
+    tiers: [
+      { minUnits: 1, priceCents: 8200 },
+      { minUnits: 6, priceCents: 7300 },
+      { minUnits: 12, priceCents: 6500 },
+    ],
+  },
+  {
+    key: "rice",
+    supplierKey: "sahel",
+    title: "كيس أرز مصري حبة متوسطة 25 كغ — مختوم من المستودع",
+    description:
+      "أكياس مختومة من مستودع قرب مرفأ اللاذقية، توزّع على الجيران من نقطة واحدة بسعر الجملة بدل سعر المفرّق.",
+    category: PoolCategory.GROCERIES,
+    unitLabel: "كيس 25 كغ",
+    imageUrl: "/images/pools/rice-sacks.jpg",
+    basePriceCents: 3200,
+    maxUnits: 30,
+    tiers: [
+      { minUnits: 1, priceCents: 2900 },
+      { minUnits: 10, priceCents: 2550 },
+      { minUnits: 20, priceCents: 2250 },
+    ],
+  },
+  {
+    key: "wheat",
+    supplierKey: "hauran",
+    title: "قمح حوراني بلدي مغربل للبرغل والسليقة — كيس 20 كغ",
+    description:
+      "قمح قاسي من بيادر سهل حوران، مغربل ومنقّى من الحصى، يصلح لسلق البرغل في البيت وللسليقة والكشك.",
+    category: PoolCategory.GROCERIES,
+    unitLabel: "كيس 20 كغ",
+    imageUrl: "/images/pools/hauran-wheat.jpg",
+    basePriceCents: 2400,
+    maxUnits: 25,
+    tiers: [
+      { minUnits: 1, priceCents: 2150 },
+      { minUnits: 8, priceCents: 1900 },
+      { minUnits: 18, priceCents: 1650 },
+    ],
+  },
+  {
+    key: "honey",
+    supplierKey: "hauran",
+    title: "عسل جبلي طبيعي من مناحل السويداء — عبوة 1 كغ",
+    description:
+      "عسل زهر بري من مناحل جبل العرب، غير مغذّى بالسكر ومرفق بتحليل مخبري للدفعة.",
+    category: PoolCategory.GROCERIES,
+    unitLabel: "عبوة 1 كغ",
+    imageUrl: "/images/pools/mountain-honey.jpg",
+    basePriceCents: 2800,
+    maxUnits: 30,
+    tiers: [
+      { minUnits: 1, priceCents: 2550 },
+      { minUnits: 10, priceCents: 2250 },
+      { minUnits: 20, priceCents: 1950 },
+    ],
+  },
+  {
+    key: "medical",
+    supplierKey: "tishreen",
+    title: "عدّة طالب الطب: مريول مخبر قطني + سماعة طبية مزدوجة",
+    description:
+      "مريول قطني بمقاسات كاملة مع سماعة طبية مزدوجة الرأس، مجمّعة لطلاب السنة الأولى والثالثة في كليات الطب.",
+    category: PoolCategory.UNIVERSITY,
+    unitLabel: "عدّة طالب",
+    imageUrl: "/images/pools/medical-kit.jpg",
+    basePriceCents: 3600,
+    maxUnits: 25,
+    tiers: [
+      { minUnits: 1, priceCents: 3300 },
+      { minUnits: 10, priceCents: 2900 },
+      { minUnits: 20, priceCents: 2500 },
+    ],
+  },
+  {
+    key: "calculator",
+    supplierKey: "tishreen",
+    title: "آلة حاسبة علمية Casio fx-991 أصلية — مسموحة بالامتحانات",
+    description:
+      "حاسبة علمية أصلية بكفالة سنة، مسموحة في امتحانات كليات الهندسة والاقتصاد، تُفحص أمام الطالب عند الاستلام.",
+    category: PoolCategory.UNIVERSITY,
+    unitLabel: "حاسبة",
+    imageUrl: "/images/pools/calculator.jpg",
+    basePriceCents: 2500,
+    maxUnits: 30,
+    tiers: [
+      { minUnits: 1, priceCents: 2300 },
+      { minUnits: 10, priceCents: 2000 },
+      { minUnits: 20, priceCents: 1750 },
     ],
   },
 ];
@@ -506,6 +751,324 @@ const POOLS: readonly PoolSeed[] = [
       { from: PoolStatus.SHIPPING, to: PoolStatus.DELIVERED, note: "وصلت الشحنة إلى نقطة الاستلام وأكّدت الإدارة التسليم بعد مطابقة الأكواد.", actorRole: "ADMIN", atHours: -96 },
     ],
   },
+  {
+    slug: "dummar-hybrid-inverter-5kw",
+    serviceKey: "inverter",
+    title: "إنفرتر هجين 5kW لجيران مشروع دمر",
+    description:
+      "جمعية لأهالي مشروع دمر لتركيب إنفرترات هجينة بسعر الجملة، يزور فني المورّد البيوت بيوم واحد للتركيب والضبط.",
+    city: "دمشق",
+    neighborhood: "مشروع دمر",
+    pickupPoint: "مشروع دمر — الجزيرة الثامنة، أمام صيدلية الشفاء",
+    pickupWindow: "الخميس ١٠ صباحاً–٤ عصراً",
+    maxUnits: 8,
+    status: PoolStatus.OPEN,
+    createdAtHours: -20,
+    expiresAtHours: 52,
+    participants: [
+      { name: "نزار الحفار", units: 2 },
+      { name: "سوسن القباني", units: 1 },
+      { name: "معتز السمان", units: 1 },
+      { name: "رولا الشربجي", units: 1 },
+    ],
+    logs: [
+      { from: null, to: PoolStatus.OPEN, note: "فتح جيران مشروع دمر جمعية الإنفرترات.", actorRole: "SYSTEM", atHours: -20 },
+    ],
+  },
+  {
+    slug: "dahr-aljabal-solar-water-heater",
+    serviceKey: "heater",
+    title: "سخانات مياه شمسية لحي ضهر الجبل",
+    description:
+      "جمعية جيران ضهر الجبل في السويداء لتركيب سخانات شمسية 200 لتر قبل الشتاء وتوفير المازوت والكهرباء.",
+    city: "السويداء",
+    neighborhood: "ضهر الجبل",
+    pickupPoint: "ضهر الجبل — ساحة المدرسة الثانوية",
+    pickupWindow: "السبت ٩ صباحاً–١ ظهراً",
+    maxUnits: 10,
+    status: PoolStatus.OPEN,
+    createdAtHours: -40,
+    expiresAtHours: 30,
+    participants: [
+      { name: "وئام أبو فخر", units: 1 },
+      { name: "سليم الأطرش", units: 2 },
+      { name: "منار عزام", units: 1 },
+    ],
+    logs: [
+      { from: null, to: PoolStatus.OPEN, note: "بدأت جمعية السخانات الشمسية في ضهر الجبل.", actorRole: "SYSTEM", atHours: -40 },
+    ],
+  },
+  {
+    slug: "rukn-aldin-solar-water-heater",
+    serviceKey: "heater",
+    title: "سخانات شمسية لحي ركن الدين — دفعة الصيف",
+    description:
+      "جمعية جيران ركن الدين للسخانات الشمسية، رُكّبت كل السخانات على الأسطح وأُغلقت الجمعية بنجاح.",
+    city: "دمشق",
+    neighborhood: "ركن الدين",
+    pickupPoint: "ركن الدين — ساحة شمدين",
+    pickupWindow: "الأحد ٩ صباحاً–٣ عصراً",
+    maxUnits: 10,
+    status: PoolStatus.DELIVERED,
+    createdAtHours: -720,
+    expiresAtHours: -620,
+    participants: [
+      { name: "محمود الكردي", units: 2, pickedUp: true },
+      { name: "سهى بوظو", units: 1, pickedUp: true },
+      { name: "آزاد حسو", units: 3, pickedUp: true },
+      { name: "عبير الأيوبي", units: 2, pickedUp: true },
+      { name: "شادي زلفو", units: 2, pickedUp: true },
+    ],
+    logs: [
+      { from: null, to: PoolStatus.OPEN, note: "فتح جيران ركن الدين جمعية السخانات.", actorRole: "SYSTEM", atHours: -720 },
+      { from: PoolStatus.OPEN, to: PoolStatus.LOCKED, note: "اكتمل العدد (10 سخانات) وأُغلقت الجمعية تلقائياً.", actorRole: "SYSTEM", atHours: -650 },
+      { from: PoolStatus.LOCKED, to: PoolStatus.SHIPPING, note: "خرج فريق التركيب مع السخانات باتجاه ركن الدين.", actorRole: "SUPPLIER", atHours: -600 },
+      { from: PoolStatus.SHIPPING, to: PoolStatus.DELIVERED, note: "رُكّبت جميع السخانات وتمت مطابقة أكواد الاستلام.", actorRole: "ADMIN", atHours: -570 },
+    ],
+  },
+  {
+    slug: "akrama-gas-cylinder-10kg",
+    serviceKey: "gas",
+    title: "تبديل جرار الغاز لحي عكرمة",
+    description:
+      "سيارة غاز واحدة لكل حي عكرمة بدل الانتظار على الدور، كل جرة توزن أمام صاحبها عند الاستلام.",
+    city: "حمص",
+    neighborhood: "حي عكرمة",
+    pickupPoint: "عكرمة الجديدة — جانب جامع الصحابة",
+    pickupWindow: "الإثنين ٨–١١ صباحاً",
+    maxUnits: 40,
+    status: PoolStatus.OPEN,
+    createdAtHours: -26,
+    expiresAtHours: 22,
+    participants: [
+      { name: "علي الجندي", units: 2 },
+      { name: "رنا الصالح", units: 3 },
+      { name: "حسين يوسف", units: 2 },
+      { name: "مريم سلوم", units: 4 },
+      { name: "جعفر الأحمد", units: 2 },
+      { name: "نور الهدى عباس", units: 3 },
+      { name: "كنان إبراهيم", units: 2 },
+      { name: "سمر داود", units: 3 },
+      { name: "وليد شاهين", units: 2 },
+      { name: "ديما نصور", units: 4 },
+    ],
+    logs: [
+      { from: null, to: PoolStatus.OPEN, note: "فُتحت جمعية الغاز في عكرمة وتجاوزت نصف العدد خلال يوم.", actorRole: "SYSTEM", atHours: -26 },
+    ],
+  },
+  {
+    slug: "hader-gas-cylinder-10kg",
+    serviceKey: "gas",
+    title: "جرار غاز لحي الحاضر في حماة",
+    description:
+      "جمعية جيران الحاضر لتبديل جرار الغاز، اكتمل العدد وبانتظار وصول سيارة التوزيع.",
+    city: "حماة",
+    neighborhood: "الحاضر",
+    pickupPoint: "الحاضر — ساحة العاصي قرب النواعير",
+    pickupWindow: "الثلاثاء ٨–١١ صباحاً",
+    maxUnits: 20,
+    status: PoolStatus.LOCKED,
+    createdAtHours: -60,
+    expiresAtHours: -8,
+    participants: [
+      { name: "عبد الكريم الكيلاني", units: 3 },
+      { name: "هبة الشيشكلي", units: 2 },
+      { name: "محمد العظم", units: 4 },
+      { name: "سارة البرازي", units: 2 },
+      { name: "أنور طيارة", units: 3 },
+      { name: "لمى الدندشي", units: 2 },
+      { name: "ماهر الصابوني", units: 4 },
+    ],
+    logs: [
+      { from: null, to: PoolStatus.OPEN, note: "فتح جيران الحاضر جمعية الغاز.", actorRole: "SYSTEM", atHours: -60 },
+      { from: PoolStatus.OPEN, to: PoolStatus.LOCKED, note: "اكتمل العدد (20 جرة) وأُغلقت الجمعية تلقائياً.", actorRole: "SYSTEM", atHours: -12 },
+    ],
+  },
+  {
+    slug: "baath-hama-oak-firewood",
+    serviceKey: "firewood",
+    title: "حطب سنديان للتدفئة لحي البعث في حماة",
+    description:
+      "شاحنة حطب واحدة لحي البعث توزن بالقبان أمام الجيران، بسعر أرخص من شراء كل بيت لوحده.",
+    city: "حماة",
+    neighborhood: "حي البعث",
+    pickupPoint: "حي البعث — الحديقة المقابلة لمدرسة الشهيد",
+    pickupWindow: "الجمعة ٩ صباحاً–١٢ ظهراً",
+    maxUnits: 16,
+    status: PoolStatus.OPEN,
+    createdAtHours: -14,
+    expiresAtHours: 58,
+    participants: [
+      { name: "أيمن الحموي", units: 3 },
+      { name: "فاتن قطرميز", units: 2 },
+      { name: "خليل المصري", units: 4 },
+      { name: "نسرين العلواني", units: 1 },
+    ],
+    logs: [
+      { from: null, to: PoolStatus.OPEN, note: "بدأ جيران حي البعث تجميع حصص الحطب قبل البرد.", actorRole: "SYSTEM", atHours: -14 },
+    ],
+  },
+  {
+    slug: "sheikh-daher-rice-25kg",
+    serviceKey: "rice",
+    title: "أكياس أرز 25 كغ لحي الشيخ ضاهر",
+    description:
+      "مونة الأرز لجيران الشيخ ضاهر في اللاذقية بسعر المستودع، تسليم من نقطة واحدة بالحي.",
+    city: "اللاذقية",
+    neighborhood: "الشيخ ضاهر",
+    pickupPoint: "الشيخ ضاهر — مدخل سوق الخضرة",
+    pickupWindow: "الأربعاء ٥–٨ مساءً",
+    maxUnits: 30,
+    status: PoolStatus.OPEN,
+    createdAtHours: -33,
+    expiresAtHours: 39,
+    participants: [
+      { name: "غدير ونوس", units: 2 },
+      { name: "باسم ميهوب", units: 4 },
+      { name: "ريم صقر", units: 3 },
+      { name: "علاء جديد", units: 2 },
+      { name: "جمانة إسبر", units: 5 },
+      { name: "حيدر سليمان", units: 3 },
+    ],
+    logs: [
+      { from: null, to: PoolStatus.OPEN, note: "فتح جيران الشيخ ضاهر جمعية الأرز.", actorRole: "SYSTEM", atHours: -33 },
+    ],
+  },
+  {
+    slug: "ghamqa-rice-25kg",
+    serviceKey: "rice",
+    title: "أرز بالجملة لحي الغمقة في طرطوس",
+    description:
+      "جمعية جيران الغمقة للأرز، اكتمل العدد وخرجت الشاحنة من مستودع اللاذقية باتجاه طرطوس.",
+    city: "طرطوس",
+    neighborhood: "الغمقة",
+    pickupPoint: "الغمقة — جانب كنيسة مار جرجس",
+    pickupWindow: "الخميس ٤–٧ مساءً",
+    maxUnits: 30,
+    status: PoolStatus.SHIPPING,
+    createdAtHours: -140,
+    expiresAtHours: -60,
+    participants: [
+      { name: "إيلي حداد", units: 4, pickedUp: true },
+      { name: "روان محفوض", units: 3 },
+      { name: "مجد الخير", units: 5 },
+      { name: "هيفاء رستم", units: 2, pickedUp: true },
+      { name: "سومر بدور", units: 6 },
+      { name: "كندة شعبان", units: 4 },
+      { name: "فادي عيسى", units: 6 },
+    ],
+    logs: [
+      { from: null, to: PoolStatus.OPEN, note: "فتح جيران الغمقة جمعية الأرز.", actorRole: "SYSTEM", atHours: -140 },
+      { from: PoolStatus.OPEN, to: PoolStatus.LOCKED, note: "اكتمل العدد (30 كيس) وأُغلقت الجمعية تلقائياً.", actorRole: "SYSTEM", atHours: -70 },
+      { from: PoolStatus.LOCKED, to: PoolStatus.SHIPPING, note: "خرجت الشاحنة من مستودع اللاذقية باتجاه الغمقة.", actorRole: "SUPPLIER", atHours: -10 },
+    ],
+  },
+  {
+    slug: "daraa-mahatta-hauran-wheat",
+    serviceKey: "wheat",
+    title: "قمح حوراني بلدي لجيران درعا المحطة",
+    description:
+      "مونة القمح لسلق البرغل بالبيت، مباشرة من بيادر حوران لجيران درعا المحطة — باقي حصص قليلة.",
+    city: "درعا",
+    neighborhood: "درعا المحطة",
+    pickupPoint: "درعا المحطة — ساحة بصرى",
+    pickupWindow: "السبت ٣–٦ عصراً",
+    maxUnits: 25,
+    status: PoolStatus.OPEN,
+    createdAtHours: -45,
+    expiresAtHours: 11,
+    participants: [
+      { name: "محمد الزعبي", units: 4 },
+      { name: "إسراء المسالمة", units: 3 },
+      { name: "عمر الحريري", units: 5 },
+      { name: "آمنة الرفاعي", units: 2 },
+      { name: "قاسم أبازيد", units: 4 },
+      { name: "هند المقداد", units: 4 },
+    ],
+    logs: [
+      { from: null, to: PoolStatus.OPEN, note: "فتح جيران درعا المحطة جمعية القمح البلدي.", actorRole: "SYSTEM", atHours: -45 },
+    ],
+  },
+  {
+    slug: "bab-touma-mountain-honey",
+    serviceKey: "honey",
+    title: "عسل جبلي من السويداء لجيران باب توما",
+    description:
+      "عسل زهر بري من مناحل جبل العرب مع تحليل مخبري للدفعة، يصل لجيران باب توما بسعر المنحل.",
+    city: "دمشق",
+    neighborhood: "باب توما",
+    pickupPoint: "باب توما — مدخل حارة الجورة",
+    pickupWindow: "الجمعة ١١ صباحاً–٢ ظهراً",
+    maxUnits: 30,
+    status: PoolStatus.OPEN,
+    createdAtHours: -9,
+    expiresAtHours: 63,
+    participants: [
+      { name: "جورجيت عبود", units: 2 },
+      { name: "فراس سرور", units: 3 },
+      { name: "ميرنا شاهين", units: 1 },
+      { name: "طوني نحاس", units: 2 },
+    ],
+    logs: [
+      { from: null, to: PoolStatus.OPEN, note: "فُتحت جمعية العسل الجبلي في باب توما.", actorRole: "SYSTEM", atHours: -9 },
+    ],
+  },
+  {
+    slug: "ziraa-medical-student-kit",
+    serviceKey: "medical",
+    title: "عدّة طلاب الطب لسكن حي الزراعة — جامعة تشرين",
+    description:
+      "مراييل مخبر وسماعات طبية مجمّعة لطلاب كلية الطب الساكنين في حي الزراعة قرب جامعة تشرين.",
+    city: "اللاذقية",
+    neighborhood: "حي الزراعة",
+    pickupPoint: "حي الزراعة — بوابة جامعة تشرين الرئيسية",
+    pickupWindow: "الأحد ١٢–٣ ظهراً",
+    maxUnits: 25,
+    status: PoolStatus.OPEN,
+    createdAtHours: -28,
+    expiresAtHours: 44,
+    participants: [
+      { name: "لين ديوب", units: 1 },
+      { name: "حسام خضور", units: 1 },
+      { name: "يارا بلال", units: 2 },
+      { name: "تيم ناصيف", units: 1 },
+      { name: "سلاف معروف", units: 3 },
+      { name: "أحمد زريقة", units: 1 },
+      { name: "رغد العلي", units: 2 },
+      { name: "مايا حمدان", units: 1 },
+    ],
+    logs: [
+      { from: null, to: PoolStatus.OPEN, note: "فتح طلاب الطب في حي الزراعة جمعية العدّة الطبية.", actorRole: "SYSTEM", atHours: -28 },
+    ],
+  },
+  {
+    slug: "furqan-casio-calculator",
+    serviceKey: "calculator",
+    title: "حاسبات علمية لطلاب هندسة حلب — حي الفرقان",
+    description:
+      "حاسبات Casio fx-991 أصلية لطلاب كليات الهندسة في جامعة حلب، اكتمل العدد وبانتظار التجهيز.",
+    city: "حلب",
+    neighborhood: "الفرقان",
+    pickupPoint: "الفرقان — دوار الكرة الأرضية قرب المدينة الجامعية",
+    pickupWindow: "الإثنين ١٢–٣ ظهراً",
+    maxUnits: 30,
+    status: PoolStatus.LOCKED,
+    createdAtHours: -96,
+    expiresAtHours: -30,
+    participants: [
+      { name: "أسامة جبري", units: 3 },
+      { name: "ريتا كبة", units: 2 },
+      { name: "عبد الله شيخ ديب", units: 5 },
+      { name: "سيدرا عنداني", units: 4 },
+      { name: "مصعب بيطار", units: 6 },
+      { name: "نايا قصاب", units: 4 },
+      { name: "زين العابدين حلاق", units: 6 },
+    ],
+    logs: [
+      { from: null, to: PoolStatus.OPEN, note: "فتح طلاب هندسة حلب جمعية الحاسبات.", actorRole: "SYSTEM", atHours: -96 },
+      { from: PoolStatus.OPEN, to: PoolStatus.LOCKED, note: "اكتمل العدد (30 حاسبة) وأُغلقت الجمعية تلقائياً.", actorRole: "SYSTEM", atHours: -36 },
+    ],
+  },
 ];
 
 // ───────────────────────── Static invariants (fail fast) ─────────────────────────
@@ -571,27 +1134,55 @@ async function main(): Promise<void> {
     pools: 0,
     participations: 0,
     logs: 0,
+    imagesUpdated: 0,
   };
 
   await prisma.$transaction(
     async (tx) => {
       // Wipe seeded tables in FK-safe order.
-      await tx.poolStatusLog.deleteMany();
-      await tx.participation.deleteMany();
-      await tx.priceTier.deleteMany();
-      await tx.pool.deleteMany();
-      await tx.servicePriceTier.deleteMany();
-      await tx.supplierService.deleteMany();
-      await tx.legalDocument.deleteMany();
-      await tx.supplier.deleteMany();
-      await tx.accountUser.deleteMany();
+      if (APPEND_MODE) {
+        // Keep real users, suppliers and pools; only reserve their pickup codes.
+        const existingCodes = await tx.participation.findMany({ select: { pickupCode: true } });
+        for (const row of existingCodes) {
+          usedCodes.add(row.pickupCode);
+        }
+      } else {
+        await tx.poolStatusLog.deleteMany();
+        await tx.participation.deleteMany();
+        await tx.priceTier.deleteMany();
+        await tx.pool.deleteMany();
+        await tx.servicePriceTier.deleteMany();
+        await tx.supplierService.deleteMany();
+        await tx.legalDocument.deleteMany();
+        await tx.supplier.deleteMany();
+        await tx.accountUser.deleteMany();
+      }
 
-      await tx.accountUser.create({
-        data: { email: env.ADMIN_SEED_EMAIL.toLowerCase(), passwordHash: adminHash, role: UserRole.ADMIN },
-      });
+      const adminEmail = env.ADMIN_SEED_EMAIL.toLowerCase();
+      const existingAdmin = APPEND_MODE
+        ? await tx.accountUser.findUnique({ where: { email: adminEmail }, select: { id: true } })
+        : null;
+      if (existingAdmin === null) {
+        await tx.accountUser.create({
+          data: { email: adminEmail, passwordHash: adminHash, role: UserRole.ADMIN },
+        });
+      }
 
       const supplierIds = new Map<string, string>();
       for (const supplier of SUPPLIERS) {
+        if (APPEND_MODE) {
+          const existing = await tx.accountUser.findUnique({
+            where: { email: supplier.email },
+            select: { supplier: { select: { id: true } } },
+          });
+          if (existing !== null) {
+            if (existing.supplier === null) {
+              throw new Error(`[seed] ${supplier.email} exists but is not a supplier account`);
+            }
+            supplierIds.set(supplier.key, existing.supplier.id);
+            continue;
+          }
+        }
         const passwordHash = supplierHashes.get(supplier.key);
         if (passwordHash === undefined) {
           throw new Error(`[seed] missing hash for ${supplier.key}`);
@@ -634,6 +1225,25 @@ async function main(): Promise<void> {
         if (supplierId === undefined) {
           throw new Error(`[seed] unknown supplier ${service.supplierKey}`);
         }
+        if (APPEND_MODE) {
+          const existing = await tx.supplierService.findFirst({
+            where: { supplierId, title: service.title },
+            select: { id: true, imageUrl: true },
+          });
+          if (existing !== null) {
+            if (existing.imageUrl !== service.imageUrl) {
+              // Refresh photos on already-seeded services and the pools that copied them.
+              await tx.supplierService.update({ where: { id: existing.id }, data: { imageUrl: service.imageUrl } });
+              await tx.pool.updateMany({
+                where: { serviceId: existing.id, imageUrl: existing.imageUrl },
+                data: { imageUrl: service.imageUrl },
+              });
+              counts.imagesUpdated += 1;
+            }
+            serviceIds.set(service.key, existing.id);
+            continue;
+          }
+        }
         const created = await tx.supplierService.create({
           data: {
             supplierId,
@@ -661,6 +1271,12 @@ async function main(): Promise<void> {
         const supplierId = service === undefined ? undefined : supplierIds.get(service.supplierKey);
         if (service === undefined || serviceId === undefined || supplierId === undefined) {
           throw new Error(`[seed] pool ${pool.slug}: unresolved service/supplier`);
+        }
+        if (APPEND_MODE) {
+          const existing = await tx.pool.findUnique({ where: { slug: pool.slug }, select: { id: true } });
+          if (existing !== null) {
+            continue;
+          }
         }
 
         const claimedUnits = pool.participants.reduce((total, p) => total + p.units, 0);
@@ -739,9 +1355,15 @@ async function main(): Promise<void> {
     { timeout: 120_000, maxWait: 20_000 }
   );
 
-  console.log("[seed] done");
+  console.log(`[seed] done (${APPEND_MODE ? "append — counts below are NEW rows only" : "full reset"})`);
+  if (APPEND_MODE) {
+    console.log(`  service photos refreshed: ${counts.imagesUpdated}`);
+  }
   console.log(`  admin account:   1 (${env.ADMIN_SEED_EMAIL})`);
-  console.log(`  suppliers:       ${counts.suppliers} (4 APPROVED, 1 PENDING, 1 REJECTED)`);
+  const statusBreakdown = Object.values(SupplierVerificationStatus)
+    .map((status) => `${SUPPLIERS.filter((s) => s.status === status).length} ${status}`)
+    .join(", ");
+  console.log(`  suppliers:       ${counts.suppliers} (${statusBreakdown})`);
   console.log(`  legal documents: ${counts.documents}`);
   console.log(`  services:        ${counts.services}`);
   console.log(`  pools:           ${counts.pools}`);
