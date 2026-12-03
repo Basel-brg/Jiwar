@@ -73,7 +73,7 @@ export async function getSupplierDetail(id: string): Promise<SupplierDetail | nu
           mimeType: true,
           fileSizeBytes: true,
           uploadedAt: true,
-          fileDataUrl: true,
+          fileUrl: true,
         },
       },
     },
@@ -99,7 +99,7 @@ export async function getSupplierDetail(id: string): Promise<SupplierDetail | nu
       mimeType: d.mimeType,
       fileSizeBytes: d.fileSizeBytes,
       uploadedAt: d.uploadedAt.toISOString(),
-      fileDataUrl: d.fileDataUrl,
+      fileDataUrl: d.fileUrl,
     })),
   };
 }

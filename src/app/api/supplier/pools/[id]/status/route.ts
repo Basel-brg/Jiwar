@@ -42,6 +42,7 @@ export async function PATCH(req: Request, ctx: Ctx): Promise<Response> {
           fromStatus,
           toStatus,
           note: note !== undefined && note.length > 0 ? note : "تحديث من المورّد",
+          actorRole: "SUPPLIER",
         },
       });
       return true;

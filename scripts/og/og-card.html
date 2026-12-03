@@ -1,0 +1,59 @@
+<!doctype html>
+<!--
+  Source for src/app/opengraph-image.png (1200×630).
+  Regenerate: npm run og:render  (renders this page in headless Chrome).
+  Why a static PNG: next/og (satori) cannot shape Arabic correctly (no bidi,
+  wrong word widths, and its auto-fetched Arabic font crashes the build).
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Plex Arabic"; font-weight: 600; src: url("fonts/IBMPlexSansArabic-SemiBold.ttf"); }
+  @font-face { font-family: "Plex Arabic"; font-weight: 700; src: url("fonts/IBMPlexSansArabic-Bold.ttf"); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; }
+  body {
+    font-family: "Plex Arabic", sans-serif;
+    background: #FAF7F2;
+    color: #16241E;
+    border: 16px solid #1B4D3E;
+    padding: 56px 72px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .brand img { height: 76px; }
+  .seal {
+    background: #FDF6E7; color: #B7791F; border: 2px solid #EBD3A6;
+    padding: 10px 22px; border-radius: 999px; font-size: 24px; font-weight: 600;
+  }
+  h1 { font-size: 72px; font-weight: 700; line-height: 1.15; letter-spacing: -0.5px; }
+  h1 em { font-style: normal; color: #C85A28; }
+  p { margin-top: 18px; font-size: 30px; line-height: 1.5; color: #4A5A52; max-width: 900px; font-weight: 600; }
+  .foot {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 2px solid #DFD6C7; padding-top: 22px;
+    font-size: 26px; font-weight: 600; color: #1B4D3E;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .code { direction: ltr; unicode-bidi: isolate; font-family: ui-monospace, Menlo, monospace; color: #C85A28; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand"><img src="../../public/brand/jiwar-logo.svg" alt="" /></div>
+    <div class="seal">مورّدون موثّقون قانونياً</div>
+  </div>
+  <div>
+    <h1>كل جار ينضم <em>يخفّض السعر</em><br />على كل الحي</h1>
+    <p>جمعية الحي الذكية للطاقة الشمسية والمازوت والمونة، بتسعير جملة لحظي من مورّدين معتمدين.</p>
+  </div>
+  <div class="foot">
+    <span>توفير <span class="num">20–35%</span> للحي</span>
+    <span>استلام موحّد بالحي بكود <span class="code">JW-4829</span></span>
+  </div>
+</body>
+</html>

@@ -255,7 +255,7 @@ export async function createPool(input: CreatePoolInput): Promise<{ id: string; 
         expiresAt: input.expiresAt,
         status: "OPEN",
         tiers: { create: tiers },
-        statusLogs: { create: { fromStatus: null, toStatus: "OPEN", note: "أُنشئت الجمعية من قِبل الإدارة" } },
+        statusLogs: { create: { fromStatus: null, toStatus: "OPEN", note: "أُنشئت الجمعية من قِبل الإدارة", actorRole: "ADMIN" } },
       },
       select: { id: true, slug: true },
     });
@@ -372,7 +372,7 @@ export async function changePoolStatus(
     if (pool.status === toStatus) throw new HttpError(409, "SAME_STATUS");
     await tx.pool.update({ where: { id }, data: { status: toStatus }, select: { id: true } });
     await tx.poolStatusLog.create({
-      data: { poolId: id, fromStatus: pool.status, toStatus, note },
+      data: { poolId: id, fromStatus: pool.status, toStatus, note, actorRole: "ADMIN" },
       select: { id: true },
     });
   });

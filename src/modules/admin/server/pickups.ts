@@ -84,6 +84,7 @@ export async function cancelParticipation(id: string): Promise<void> {
           fromStatus: "LOCKED",
           toStatus: "OPEN",
           note: `أُعيد فتح الجمعية بعد إلغاء مشاركة (${p.neighborName}) من قِبل الإدارة`,
+          actorRole: "ADMIN",
         },
         select: { id: true },
       });
