@@ -15,6 +15,8 @@ interface LivePriceDropRingProps {
   initialClaimedUnits: number;
   tiers: readonly PriceTierContract[];
   interactiveDemo?: boolean;
+  claimedUnitsOverride?: number;
+  previewAdditionalUnits?: number;
 }
 
 export function LivePriceDropRing({
@@ -27,19 +29,43 @@ export function LivePriceDropRing({
   initialClaimedUnits,
   tiers,
   interactiveDemo = false,
+  claimedUnitsOverride,
+  previewAdditionalUnits = 0,
 }: LivePriceDropRingProps) {
-  const [claimedUnits, setClaimedUnits] = useState<number>(initialClaimedUnits);
+  const [demoClaimedUnits, setDemoClaimedUnits] =
+    useState<number>(initialClaimedUnits);
 
-  const pricing = calculatePoolPricing(basePriceCents, tiers, claimedUnits);
-  const progressRatio = Math.min(1, Math.max(0, claimedUnits / maxUnits));
+  const safeMaxUnits = Math.max(1, maxUnits);
+  const rawBaseUnits =
+    !interactiveDemo && claimedUnitsOverride !== undefined
+      ? claimedUnitsOverride
+      : demoClaimedUnits;
+  const baseUnits = Math.max(0, Math.min(safeMaxUnits, rawBaseUnits));
+  const previewUnits =
+    !interactiveDemo && previewAdditionalUnits > 0
+      ? Math.max(0, Math.min(safeMaxUnits - baseUnits, previewAdditionalUnits))
+      : 0;
+
+  const effectiveUnits = baseUnits + previewUnits;
+  const isPreviewActive = previewUnits > 0;
+
+  const sortedTiers = [...tiers].sort((a, b) => a.minUnits - b.minUnits);
+  const basePricing = calculatePoolPricing(basePriceCents, sortedTiers, baseUnits);
+  const pricing = calculatePoolPricing(basePriceCents, sortedTiers, effectiveUnits);
+  const tierImprovedByPreview =
+    isPreviewActive && pricing.activePriceCents < basePricing.activePriceCents;
+
+  const baseRatio = Math.min(1, Math.max(0, baseUnits / safeMaxUnits));
+  const totalRatio = Math.min(1, Math.max(0, effectiveUnits / safeMaxUnits));
 
   const size = 236;
   const strokeWidth = 14;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference * (1 - progressRatio);
+  const baseDashoffset = circumference * (1 - baseRatio);
+  const totalDashoffset = circumference * (1 - totalRatio);
 
-  const isFull = claimedUnits >= maxUnits;
+  const isFull = effectiveUnits >= safeMaxUnits;
 
   return (
     <div className="rounded-2xl border border-border bg-surface p-6 sm:p-7">
@@ -50,10 +76,18 @@ export function LivePriceDropRing({
             {neighborhoodLabel} · {unitLabel}
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold text-gold">
-          <ShieldCheck className="h-3.5 w-3.5" />
-          {supplierName}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {isPreviewActive && (
+            <span className="tabular-nums inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
+              <Sparkles className="h-3.5 w-3.5" />
+              معاينة (+{previewUnits})
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold text-gold">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            {supplierName}
+          </span>
+        </div>
       </div>
 
       <div className="mt-6 grid items-center gap-6 sm:grid-cols-[236px_1fr]">
@@ -64,7 +98,7 @@ export function LivePriceDropRing({
             height={size}
             viewBox={`0 0 ${size} ${size}`}
             className="-rotate-90"
-            aria-label={`اكتمل ${claimedUnits} من أصل ${maxUnits}`}
+            aria-label={`اكتمل ${effectiveUnits} من أصل ${safeMaxUnits}`}
           >
             <circle
               cx={size / 2}
@@ -74,26 +108,44 @@ export function LivePriceDropRing({
               stroke="#F2ECE1"
               strokeWidth={strokeWidth}
             />
+            {/* Live Preview Arc Segment */}
             <circle
               cx={size / 2}
               cy={size / 2}
               r={radius}
               fill="none"
-              stroke={isFull ? "#166534" : "#1B4D3E"}
+              stroke="#C85A28"
               strokeWidth={strokeWidth}
               strokeLinecap="round"
               strokeDasharray={circumference}
-              strokeDashoffset={strokeDashoffset}
-              className="ring-arc-transition transition-[stroke-dashoffset,stroke] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
+              strokeDashoffset={totalDashoffset}
+              opacity={isPreviewActive ? 1 : 0}
+              className="ring-arc-transition transition-[stroke-dashoffset,opacity] duration-[450ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
+            />
+            {/* Committed Neighbors Arc */}
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="none"
+              stroke={baseUnits >= safeMaxUnits ? "#166534" : "#1B4D3E"}
+              strokeWidth={strokeWidth}
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={baseDashoffset}
+              opacity={baseUnits > 0 ? 1 : 0}
+              className="ring-arc-transition transition-[stroke-dashoffset,stroke,opacity] duration-[450ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
             />
           </svg>
 
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
             <span className="text-xs font-medium text-ink-muted">
-              السعر الحالي للفرد
+              {isPreviewActive ? "السعر المتوقع للفرد" : "السعر الحالي للفرد"}
             </span>
             <span
-              className="tabular-nums mt-1 text-4xl font-bold tracking-tight text-ink"
+              className={`tabular-nums mt-1 text-4xl font-bold tracking-tight transition-colors duration-200 ${
+                tierImprovedByPreview ? "text-accent" : "text-ink"
+              }`}
               style={{ fontFamily: "var(--font-display)" }}
             >
               {formatUsdFromCents(pricing.activePriceCents)}
@@ -113,35 +165,48 @@ export function LivePriceDropRing({
             )}
             <span className="tabular-nums mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand">
               <Users className="h-3.5 w-3.5" />
-              {claimedUnits} / {maxUnits} جيران منضمين
+              <span>
+                {effectiveUnits} / {safeMaxUnits} حصص محجوزة
+              </span>
             </span>
+            {isPreviewActive && (
+              <span className="tabular-nums mt-0.5 text-[11px] font-semibold text-accent">
+                الحالي {baseUnits} + معاينتك {previewUnits}
+              </span>
+            )}
           </div>
         </div>
 
         {/* Tier Ladder + Neighborhood Savings */}
         <div className="space-y-3">
           <div className="space-y-2">
-            {tiers.map((tier, idx) => {
-              const nextTierMin = tiers[idx + 1]?.minUnits;
+            {sortedTiers.map((tier, idx) => {
+              const nextTierMin = sortedTiers[idx + 1]?.minUnits;
               const rangeLabel =
                 nextTierMin !== undefined
-                  ? `${tier.minUnits} – ${nextTierMin - 1} جيران`
-                  : `${tier.minUnits} – ${maxUnits} جيران (سعر الجملة الكامل)`;
-              const isUnlocked = claimedUnits >= tier.minUnits;
+                  ? `${tier.minUnits} – ${nextTierMin - 1} حصص`
+                  : `${tier.minUnits} – ${safeMaxUnits} حصص (سعر الجملة الكامل)`;
+              const isUnlocked = effectiveUnits >= tier.minUnits;
               const isCurrent = pricing.activeTierIndex === idx;
+              const unlockedByPreview =
+                isPreviewActive &&
+                tier.minUnits > baseUnits &&
+                effectiveUnits >= tier.minUnits;
 
               return (
                 <div
                   key={tier.id}
-                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 transition-colors duration-200 ${
+                  className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 transition-colors duration-200 ${
                     isCurrent
-                      ? "border-brand bg-brand text-canvas"
+                      ? tierImprovedByPreview
+                        ? "border-accent bg-accent text-surface"
+                        : "border-brand bg-brand text-canvas"
                       : isUnlocked
                         ? "border-brand/30 bg-surface-subtle text-ink"
                         : "border-border bg-canvas/60 text-ink-muted"
                   }`}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <CheckCircle2
                       className={`h-4 w-4 shrink-0 ${
                         isCurrent
@@ -154,6 +219,11 @@ export function LivePriceDropRing({
                     <span className="tabular-nums text-xs font-semibold sm:text-sm">
                       {rangeLabel}
                     </span>
+                    {unlockedByPreview && (
+                      <span className="rounded-full bg-surface/20 px-2 py-0.5 text-[11px] font-semibold">
+                        تُفتح بانضمامك
+                      </span>
+                    )}
                   </div>
                   <span className="tabular-nums text-sm font-bold">
                     {formatUsdFromCents(tier.priceCents)}
@@ -165,7 +235,9 @@ export function LivePriceDropRing({
 
           <div className="flex items-center justify-between rounded-xl bg-surface-subtle px-4 py-3">
             <span className="text-xs font-medium text-ink-muted">
-              إجمالي ما وفّره الحي حتى اللحظة
+              {isPreviewActive
+                ? "إجمالي توفير الحي بعد انضمامك"
+                : "إجمالي ما وفّره الحي حتى اللحظة"}
             </span>
             <span className="tabular-nums text-lg font-bold text-brand">
               {formatUsdFromCents(pricing.totalNeighborhoodSavedCents)}
@@ -174,7 +246,7 @@ export function LivePriceDropRing({
 
           {pricing.nextTier !== null ? (
             <p className="tabular-nums text-xs font-medium text-accent">
-              ينقص {pricing.nextTier.unitsRemaining} جيران فقط لينخفض السعر على
+              ينقص {pricing.nextTier.unitsRemaining} حصص فقط لينخفض السعر على
               الجميع إلى {formatUsdFromCents(pricing.nextTier.priceCents)}!
             </p>
           ) : (
@@ -194,8 +266,8 @@ export function LivePriceDropRing({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setClaimedUnits(initialClaimedUnits)}
-              disabled={claimedUnits === initialClaimedUnits}
+              onClick={() => setDemoClaimedUnits(initialClaimedUnits)}
+              disabled={demoClaimedUnits === initialClaimedUnits}
               className="pressable inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-2 text-xs font-semibold text-ink hover:border-brand/40 disabled:opacity-40"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -204,12 +276,14 @@ export function LivePriceDropRing({
             <button
               type="button"
               onClick={() =>
-                setClaimedUnits((prev) => Math.min(maxUnits, prev + 1))
+                setDemoClaimedUnits((prev) => Math.min(safeMaxUnits, prev + 1))
               }
               disabled={isFull}
               className="pressable inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-surface hover:opacity-95 disabled:opacity-50"
             >
-              {isFull ? "اكتملت الحملة (10/10)" : "+ انضم كجار جديد لحملة الحي"}
+              {isFull
+                ? `اكتملت الحملة (${effectiveUnits}/${safeMaxUnits})`
+                : "+ انضم كجار جديد لحملة الحي"}
             </button>
           </div>
         </div>
