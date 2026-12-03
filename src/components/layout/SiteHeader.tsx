@@ -244,7 +244,7 @@ export function SiteHeader() {
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation-drawer"
           aria-label={mobileMenuOpen ? "إغلاق قائمة التنقل" : "فتح قائمة التنقل"}
-          className="pressable inline-flex items-center justify-center rounded-xl border border-border bg-surface p-2.5 text-ink hover:border-brand/40 lg:hidden"
+          className="pressable inline-flex items-center justify-center rounded-xl p-2.5 text-ink hover:bg-surface-subtle lg:hidden"
         >
           {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
