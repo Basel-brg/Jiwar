@@ -50,8 +50,8 @@ flowchart TD
     Admin["إدارة جِوار (ADMIN)"]
 
     subgraph FirebaseHost["Firebase App Hosting (Cloud Run · Next.js 15 App Router)"]
-        PublicUI["الواجهات العامة: / · /pools/[slug] · /suppliers · /track"]
-        UserUI["بوابة المستخدم: /login · /create · /my-orders"]
+        PublicUI["الواجهات العامة: / · /pools · /pools/[slug] · /suppliers · /track"]
+        UserUI["بوابة المستخدم: /login · /account · /create · /my-orders"]
         SupplierPortal["بوابة المورّد: /suppliers/register · /supplier"]
         AdminPortal["لوحة التحكم الشاملة: /admin"]
 
@@ -89,6 +89,7 @@ flowchart TD
 | فتح جمعية للحي (`/create` · `POST /api/pools`) | `None` (تحويل إلى `/login`) | `Create` (مشروط بفحص نفس الحي) | `Create` | `Create` | `All` |
 | الانضمام لحملة وإصدار كود استلام (`POST /api/pools/[slug]/join`) | `None` (تحويل إلى `/login`) | `Create` | `Create` | `Create` | `All` |
 | صفحة طلباتي وتتبّع التجمّعات المكتملة (`/my-orders` · `/api/my-orders`) | `None` | `Own Only` | `Own Only` | `Own Only` | `Own Only` |
+| إدارة الحساب الشخصي وكلمة المرور (`/account` · `/api/account*`) | `None` | `Own Only` | `Own Only` | `Own Only` | `Own Only` |
 | تتبع الحصة بالكود (`/track?code=JW-XXXX`) | `Own Only` (بالكود فقط) | `Own Only` | `Own Only` | `Own Only` | `All` |
 | تسجيل مورّد ورفع المستندات القانونية (`/suppliers/register`) | `Create` | `Create` | `Own Only` | `Own Only` | `All` |
 | إضافة وتعديل خدمات وعروض الجملة (`/supplier`) | `None` | `None` | `None` (مقفول حتى التوثيق) | `Own Only` | `All` |
@@ -105,6 +106,7 @@ flowchart TD
 | `/api/auth/firebase` | `POST` | عام | التحقق من `Firebase ID Token` (Google / Email) وربط الهوية بـ `(provider, externalSubject)` |
 | `/api/auth/register` · `/api/auth/login` | `POST` | عام | إنشاء حساب مستخدم أو تسجيل الدخول بالبريد وكلمة المرور (`Argon2id`) |
 | `/api/auth/me` · `/api/auth/logout` | `GET` / `POST` | مسجّل | قراءة الجلسة الحالية أو تسجيل الخروج وحذف الكوكي |
+| `/api/account` · `/api/account/password` | `GET` / `PATCH` | مسجّل | عرض وتحديث بيانات الحساب (الاسم والهاتف) وتغيير كلمة المرور |
 | `/api/pools` | `GET` / `POST` | عام / مسجّل | عرض الحملات (`OPEN`, `LOCKED`, `SHIPPING`, `DELIVERED`)، وإنشاء جمعية جديدة (محمي) |
 | `/api/pools/check-duplicate` | `GET` | عام | فحص وجود جمعية مفتوحة في نفس المدينة والحي |
 | `/api/pools/[slug]` · `/api/pools/[slug]/join` | `GET` / `POST` | عام / مسجّل | تفاصيل الجمعية، والانضمام الذري مع إصدار كود `JW-XXXX` (محمي) |
@@ -170,7 +172,7 @@ flowchart TD
    ```
 
 ### النشر على الإنتاج (`Firebase App Hosting + Neon`)
-المشروع مهيّأ للنشر المباشر عبر [`apphosting.yaml`](./apphosting.yaml) و [`firebase.json`](./firebase.json) على مشروع `jiwar-sy-2026` (منطقة `europe-west4`) مع تخزين `DATABASE_URL` و `DATABASE_URL_UNPOOLED` و `AUTH_SECRET` في **Cloud Secret Manager**:
+المشروع منشور ويعمل على النطاق الرسمي **[https://jiwaro.com](https://jiwaro.com)** عبر [`apphosting.yaml`](./apphosting.yaml) و [`firebase.json`](./firebase.json) على مشروع `jiwar-sy-2026` (منطقة `europe-west4`) مع قاعدة بيانات **Neon PostgreSQL** (مبذورة بـ 10 حملات نشطة ومورّدين موثّقين وصور حقيقية في `public/images/pools/`) وتخزين `DATABASE_URL` و `DATABASE_URL_UNPOOLED` و `AUTH_SECRET` في **Cloud Secret Manager**:
 ```bash
 npx -y firebase-tools@latest deploy --only apphosting --project jiwar-sy-2026
 ```
