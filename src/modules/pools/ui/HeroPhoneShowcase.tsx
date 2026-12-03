@@ -16,7 +16,7 @@ export function HeroPhoneShowcase() {
       <div className="relative left-1/2 w-[165%] -translate-x-1/2 sm:w-[120%] lg:w-full">
         <div
           dir="ltr"
-          className="relative aspect-[1720/1052] [mask-image:radial-gradient(ellipse_at_center,black_62%,transparent_100%)]"
+          className="relative aspect-[1720/1052] [mask-image:radial-gradient(ellipse_at_center,black_62%,transparent_100%)] lg:[mask-composite:intersect] lg:[mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent),linear-gradient(to_bottom,transparent,black_14%)]"
         >
           <Image
             src="/images/home/hero-hand-iphone.webp"
