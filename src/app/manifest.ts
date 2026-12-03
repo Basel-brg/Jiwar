@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "جِوار · Jiwar — الجمعية الذكية للأحياء",
-    short_name: "جِوار",
+    name: "جوار · Jiwar — الشراء الجماعي للحي",
+    short_name: "جوار",
     description:
-      "منصة الشراء الجماعي للأحياء بتسعير الجملة اللحظي من مورّدين موثّقين قانونياً",
+      "سوا بالحي.. السعر أرخص — منصة شراء جماعي للأحياء: يفتح ساكن حملة لسلعة من مورّد موثّق قانونياً، وكلما انضم جار نزل السعر للجميع.",
     start_url: "/",
     display: "standalone",
     background_color: "#FAF7F2",
@@ -17,6 +17,16 @@ export default function manifest(): MetadataRoute.Manifest {
         src: "/icon.svg",
         sizes: "any",
         type: "image/svg+xml",
+      },
+      {
+        src: "/icons/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+      {
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
       },
     ],
   };

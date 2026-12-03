@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { SupplierRegisterForm } from "@/modules/supplier/ui/SupplierRegisterForm";
+import { JiwarLogo } from "@/components/brand/JiwarLogo";
 
 export const metadata: Metadata = {
   title: "انضم كمورّد موثّق",
@@ -17,7 +18,10 @@ export default async function SupplierRegisterPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:py-16">
       <header className="max-w-2xl">
-        <h1 className="font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">
+        <div className="mb-6">
+          <JiwarLogo size="md" />
+        </div>
+        <h1 className="font-extrabold text-3xl leading-tight text-ink sm:text-4xl">
           كل مورّد على جِوار موثّق قانونياً قبل أن يرى الجيران عروضه
         </h1>
         <p className="mt-4 leading-relaxed text-ink-muted">

@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#1B4D3E"/>
-  <!-- Courtyard Octagonal Ring (Collective Pool) -->
-  <circle cx="32" cy="32" r="21" stroke="#FAF7F2" stroke-opacity="0.22" stroke-width="2.5"/>
-  <!-- Active Wholesale Arc -->
-  <path d="M32 11A21 21 0 1 1 13.8 42.5" stroke="#FAF7F2" stroke-width="3.5" stroke-linecap="round"/>
-  <!-- Four Interlocking Levantine Neighbor Arches -->
-  <path d="M32 17C36.5 17 40 20.5 40 25V32H24V25C24 20.5 27.5 17 32 17Z" stroke="#FAF7F2" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M22 32H42" stroke="#FAF7F2" stroke-width="2.5" stroke-linecap="round"/>
-  <!-- Terracotta Central Spark / Arabic Jeem Dot (نقطة الجيم والاجتماع) -->
-  <circle cx="32" cy="40.5" r="4.5" fill="#C85A28"/>
-  <circle cx="13.8" cy="42.5" r="3.5" fill="#E8A85A"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="396 124 320 320" width="512" height="512" role="img" aria-label="Jiwar - جوار"><rect x="396" y="124" width="320" height="320" rx="70.4" fill="#1B4D3E"/><mask id="fv" maskUnits="userSpaceOnUse" x="400" y="120" width="320" height="320"><rect x="400" y="120" width="320" height="320" fill="#fff"/><path fill="#000" d="M536 227h20v20h-20z M561 227h20v20h-20z M536 252h20v20h-20z M561 252h20v20h-20z"/></mask><path mask="url(#fv)" fill="#FFFFFF" d="M442 254 L558 155 L608 198 V177 H632 V219 L673 254 L659 269 L647 259 V316 H468 V259 L456 269 Z"/><path fill="#E8824F" d="M430 346 C486 322 570 322 640 362 L655 339 L682 412 L604 406 L624 388 C566 354 496 352 430 374 Z"/></svg>

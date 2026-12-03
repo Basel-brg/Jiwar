@@ -114,13 +114,16 @@ export function PoolStatusTimeline({
         <span
           className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
             currentStatus === "DELIVERED"
-              ? "border-success/30 bg-success/10 text-success"
+              ? "border-success bg-success text-surface"
               : currentStatus === "SHIPPING"
-                ? "border-accent/30 bg-accent-soft text-accent"
+                ? "border-accent/50 bg-accent-soft text-ink"
                 : "border-brand/25 bg-brand/10 text-brand"
           }`}
         >
-          {renderStepIcon(currentStatus, "h-3.5 w-3.5")}
+          {renderStepIcon(
+            currentStatus,
+            `h-3.5 w-3.5 ${currentStatus === "SHIPPING" ? "text-accent" : ""}`
+          )}
           {STATUS_LABELS[currentStatus]}
         </span>
       </div>
@@ -201,8 +204,8 @@ export function PoolStatusTimeline({
                     <span
                       className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                         currentStatus === "DELIVERED"
-                          ? "bg-success/10 text-success"
-                          : "bg-accent-soft text-accent"
+                          ? "bg-success text-surface"
+                          : "border border-accent/50 bg-accent-soft text-ink"
                       }`}
                     >
                       {currentStatus === "DELIVERED"
@@ -265,9 +268,9 @@ export function PoolStatusTimeline({
                   <span
                     className={`mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                       log.status === "DELIVERED"
-                        ? "bg-success/10 text-success"
+                        ? "bg-success text-surface"
                         : log.status === "SHIPPING"
-                          ? "bg-accent-soft text-accent"
+                          ? "border border-accent/50 bg-accent-soft text-ink"
                           : "bg-brand/10 text-brand"
                     }`}
                   >

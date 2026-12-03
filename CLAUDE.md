@@ -15,7 +15,7 @@ All human developers and AI coding agents working in this repository MUST follow
 ## 2. TypeScript, Validation & Frontend Craft
 - **Strict TypeScript:** `"strict": true`, `"noUnusedLocals": true`. **NEVER** use `any`, unchecked `as Type`, or non-null assertions (`!`).
 - **Zod `.strict()` Everywhere:** Validate every `POST`, `PATCH`, and query payload with `zod` (`.trim()` + `.strict()`) and consume `parsed.data` ONLY.
-- **Arabic RTL & Craft (`DESIGN.md`):** `<html lang="ar" dir="rtl">`, `Readex Pro` + `IBM Plex Sans Arabic`, `tabular-nums` on all prices/counters/codes, logical CSS (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`), curated real `unsplash_cli` assets, and all 4 mandatory UI states (`Loading`, `Error + Retry`, `Empty`, `Success`).
+- **Arabic RTL & Craft (`DESIGN.md`):** `<html lang="ar" dir="rtl">`, `Alexandria` + `Montserrat ExtraBold`, `tabular-nums` on all prices/counters/codes, logical CSS (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`), curated real `unsplash_cli` assets, and all 4 mandatory UI states (`Loading`, `Error + Retry`, `Empty`, `Success`).
 - **Impact Check:** Before changing any shared schema, contract, or type, list all impacted routes/components in one line and update them atomically.
 
 ## 3. Strict 3-Person Disjoint File Ownership

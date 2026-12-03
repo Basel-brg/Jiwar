@@ -571,8 +571,8 @@ function SuccessTrackingContent({
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
                       tracking.isPickedUp
-                        ? "border-success/30 bg-success/10 text-success"
-                        : "border-gold/30 bg-gold-soft text-gold"
+                        ? "border-success bg-success text-surface"
+                        : "border-gold/50 bg-gold-soft text-ink"
                     }`}
                   >
                     {tracking.isPickedUp ? (
@@ -582,7 +582,7 @@ function SuccessTrackingContent({
                       </>
                     ) : (
                       <>
-                        <Clock className="h-3.5 w-3.5" />
+                        <Clock className="h-3.5 w-3.5 text-gold" />
                         بانتظار الاستلام عند نقطة الحي
                       </>
                     )}
@@ -711,9 +711,9 @@ function SuccessTrackingContent({
                   : "السعر الحالي والتوفير"}
               </h2>
               {tracking.pricing.discountPercent > 0 && (
-                <span className="tabular-nums inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent">
-                  <TrendingDown className="h-3.5 w-3.5" />
-                  خصم {tracking.pricing.discountPercent}%
+                <span className="tabular-nums inline-flex items-center gap-1 rounded-full border border-accent/50 bg-accent-soft px-2.5 py-1 text-xs font-bold text-ink">
+                  <TrendingDown className="h-3.5 w-3.5 text-accent" />
+                  وفّر {tracking.pricing.discountPercent}%
                 </span>
               )}
             </div>
@@ -791,8 +791,8 @@ function SuccessTrackingContent({
                 {CATEGORY_LABELS[tracking.category]}
               </span>
               {tracking.supplierVerified && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold text-gold">
-                  <ShieldCheck className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-1 rounded-full border border-gold/50 bg-gold-soft px-3 py-1 text-xs font-semibold text-ink">
+                  <ShieldCheck className="h-3.5 w-3.5 text-gold" />
                   مورّد موثّق قانونياً
                 </span>
               )}

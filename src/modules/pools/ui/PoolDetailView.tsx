@@ -38,13 +38,13 @@ interface PoolDetailViewProps {
 function getStatusBadgeStyle(status: PoolStatus): string {
   switch (status) {
     case "OPEN":
-      return "bg-accent-soft text-accent border-accent/30";
+      return "bg-accent-soft text-ink border-accent/50";
     case "LOCKED":
-      return "bg-gold-soft text-gold border-gold/30";
+      return "bg-gold-soft text-ink border-gold/50";
     case "SHIPPING":
       return "bg-surface-subtle text-brand border-brand/30";
     case "DELIVERED":
-      return "bg-success/10 text-success border-success/30";
+      return "bg-success text-surface border-success";
   }
 }
 
@@ -266,9 +266,9 @@ export function PoolDetailView({ slug }: PoolDetailViewProps) {
                 {pool.supplierVerified ? (
                   <Link
                     href="/suppliers"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-gold/35 bg-gold-soft px-3 py-1 text-xs font-bold text-gold hover:border-gold"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold-soft px-3 py-1 text-xs font-bold text-ink hover:border-gold"
                   >
-                    <ShieldCheck className="h-4 w-4" />
+                    <ShieldCheck className="h-4 w-4 text-gold" />
                     مورّد موثّق قانونياً: {pool.supplierName}
                   </Link>
                 ) : (
@@ -282,7 +282,7 @@ export function PoolDetailView({ slug }: PoolDetailViewProps) {
                 </span>
               </div>
 
-              <h1 className="mt-3 text-2xl font-bold leading-snug text-ink sm:text-3xl">
+              <h1 className="mt-3 text-2xl font-extrabold leading-snug text-ink sm:text-3xl">
                 {pool.title}
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted sm:text-base">
@@ -321,8 +321,8 @@ export function PoolDetailView({ slug }: PoolDetailViewProps) {
           {/* Centerpiece: Live Price-Drop Ring synced with JoinPanel preview & Optimistic UI */}
           <div className="space-y-2">
             {optimisticAddedUnits > 0 && (
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-accent">
-                <Sparkles className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-accent/50 bg-accent-soft px-3 py-1 text-xs font-bold text-ink">
+                <Sparkles className="h-3.5 w-3.5 text-accent" />
                 جارٍ تثبيت حصتك في سجل الحي...
               </div>
             )}
