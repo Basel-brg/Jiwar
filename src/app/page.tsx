@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { getSessionUser } from "@/lib/auth";
 import { HomeShowcase } from "@/modules/pools/ui/HomeShowcase";
 import { PoolCardSkeleton } from "@/modules/pools/ui/PoolCard";
 
@@ -44,7 +46,15 @@ function HomePageSuspenseFallback() {
   );
 }
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  // Signed-in neighbors skip the marketing landing and go straight to verified suppliers.
+  const session = await getSessionUser().catch(() => null);
+  if (session !== null && session.role === "USER") {
+    redirect("/suppliers");
+  }
+
   return (
     <Suspense fallback={<HomePageSuspenseFallback />}>
       <HomeShowcase />

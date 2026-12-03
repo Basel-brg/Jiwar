@@ -70,7 +70,7 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json(
       {
         role: created.role,
-        redirectTo: requested !== null && !isPortal ? requested : "/my-orders",
+        redirectTo: requested !== null && !isPortal ? requested : "/suppliers",
       },
       { status: 201 }
     );

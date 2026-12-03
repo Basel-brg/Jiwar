@@ -102,7 +102,7 @@ export function LoginForm({
     const redirectTo =
       isRecord(data) && typeof data.redirectTo === "string"
         ? data.redirectTo
-        : "/my-orders";
+        : "/suppliers";
     router.push(redirectTo);
     router.refresh();
   }
@@ -189,7 +189,7 @@ export function LoginForm({
         const redirectTo =
           isRecord(data) && typeof data.redirectTo === "string"
             ? data.redirectTo
-            : "/my-orders";
+            : "/suppliers";
         router.push(redirectTo);
         router.refresh();
         return;
@@ -206,7 +206,7 @@ export function LoginForm({
       const data: unknown = await res.json().catch(() => null);
       if (res.ok) {
         const redirectTo =
-          isRecord(data) && typeof data.redirectTo === "string" ? data.redirectTo : "/";
+          isRecord(data) && typeof data.redirectTo === "string" ? data.redirectTo : "/suppliers";
         router.push(redirectTo);
         router.refresh();
         return;

@@ -46,7 +46,7 @@ export async function POST(req: Request): Promise<Response> {
     await setSessionCookie(user.id);
 
     const home =
-      user.role === "ADMIN" ? "/admin" : user.role === "SUPPLIER" ? "/supplier" : "/my-orders";
+      user.role === "ADMIN" ? "/admin" : user.role === "SUPPLIER" ? "/supplier" : "/suppliers";
     const requested = safeRedirectPath(parsed.data.redirect);
 
     const blockedPortal =

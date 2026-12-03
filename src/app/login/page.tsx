@@ -26,7 +26,7 @@ export default async function LoginPage(props: {
         ? "/admin"
         : session.role === "SUPPLIER"
           ? "/supplier"
-          : "/my-orders";
+          : "/suppliers";
     redirect(target ?? home);
   }
 

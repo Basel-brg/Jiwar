@@ -1,20 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { signOut } from "firebase/auth";
+import { usePathname } from "next/navigation";
 import {
   Building2,
+  ChevronDown,
   LockKeyhole,
   LogIn,
   LogOut,
   Menu,
   PackageCheck,
+  UserRound,
   X,
 } from "lucide-react";
 import { JiwarLogo } from "@/components/brand/JiwarLogo";
-import { getFirebaseClientAuth } from "@/lib/firebase-client";
+import { useSignOut } from "@/modules/account/ui/useSignOut";
 
 interface NavDestination {
   href: string;
@@ -31,9 +32,9 @@ interface HeaderSession {
 
 const PRIMARY_NAV_ITEMS: readonly NavDestination[] = [
   {
-    href: "/",
+    href: "/pools",
     label: "حملات الأحياء",
-    match: (pathname) => pathname === "/" || pathname.startsWith("/pools/"),
+    match: (pathname) => pathname === "/pools" || pathname.startsWith("/pools/"),
   },
   {
     href: "/suppliers",
@@ -67,12 +68,122 @@ function isHeaderSession(value: unknown): value is HeaderSession {
   );
 }
 
+function sessionLabel(session: HeaderSession): string {
+  const name = session.displayName?.trim() ?? "";
+  if (name.length > 0) return name;
+  return session.email.split("@")[0] ?? session.email;
+}
+
+function AccountMenu({
+  session,
+  pathname,
+  onSignOut,
+  signingOut,
+}: {
+  session: HeaderSession;
+  pathname: string;
+  onSignOut: () => void;
+  signingOut: boolean;
+}) {
+  const [open, setOpen] = useState<boolean>(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const label = sessionLabel(session);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    function handlePointer(event: PointerEvent) {
+      const target = event.target;
+      if (target instanceof Node && containerRef.current !== null && !containerRef.current.contains(target)) {
+        setOpen(false);
+      }
+    }
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", handlePointer);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointer);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [open]);
+
+  const itemClass = (active: boolean) =>
+    `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
+      active ? "bg-brand/10 font-semibold text-brand" : "text-ink hover:bg-surface-subtle"
+    }`;
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-controls="account-menu"
+        className={`pressable inline-flex items-center gap-2 rounded-xl border py-1.5 pe-2.5 ps-1.5 text-sm font-semibold ${
+          open || isRouteActive(pathname, "/account")
+            ? "border-brand bg-brand/10 text-brand"
+            : "border-border bg-surface text-ink hover:border-brand/50"
+        }`}
+      >
+        <span
+          aria-hidden="true"
+          className="grid h-7 w-7 place-items-center rounded-lg bg-brand text-xs font-bold text-surface"
+        >
+          {label.charAt(0)}
+        </span>
+        <span className="max-w-[9rem] truncate">{label}</span>
+        <ChevronDown
+          className={`h-4 w-4 text-ink-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          aria-hidden="true"
+        />
+      </button>
+
+      {open && (
+        <div
+          id="account-menu"
+          className="absolute end-0 top-full z-50 mt-2 w-60 origin-top rounded-2xl border border-border bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgba(22,36,30,0.28)]"
+        >
+          <div className="border-b border-border px-3 pb-2.5 pt-2">
+            <p className="truncate text-sm font-semibold text-ink">{label}</p>
+            <p dir="ltr" className="truncate text-end text-xs text-ink-muted">
+              {session.email}
+            </p>
+          </div>
+          <nav aria-label="قائمة الحساب" className="flex flex-col gap-0.5 pt-1.5">
+            <Link href="/account" className={itemClass(isRouteActive(pathname, "/account"))}>
+              <UserRound className="h-4 w-4 text-brand" aria-hidden="true" />
+              حسابي
+            </Link>
+            <Link href="/my-orders" className={itemClass(isRouteActive(pathname, "/my-orders"))}>
+              <PackageCheck className="h-4 w-4 text-brand" aria-hidden="true" />
+              طلباتي والتوصيل
+            </Link>
+            <button
+              type="button"
+             
+              onClick={onSignOut}
+              disabled={signingOut}
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm text-danger transition-colors hover:bg-danger/5 disabled:opacity-60"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              {signingOut ? "جاري الخروج..." : "تسجيل الخروج"}
+            </button>
+          </nav>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [session, setSession] = useState<HeaderSession | null>(null);
-  const [loggingOut, setLoggingOut] = useState<boolean>(false);
 
   const loadSession = useCallback(async () => {
     try {
@@ -93,22 +204,14 @@ export function SiteHeader() {
     void loadSession();
   }, [pathname, loadSession]);
 
-  async function handleLogout() {
-    if (loggingOut) return;
-    setLoggingOut(true);
-    try {
-      const fbAuth = getFirebaseClientAuth();
-      if (fbAuth !== null) {
-        await signOut(fbAuth).catch(() => undefined);
-      }
-      await fetch("/api/auth/logout", { method: "POST" });
-      setSession(null);
-      setMobileMenuOpen(false);
-      router.push("/");
-      router.refresh();
-    } finally {
-      setLoggingOut(false);
-    }
+  const clearLocalSession = useCallback(() => {
+    setSession(null);
+    setMobileMenuOpen(false);
+  }, []);
+  const { signOutNow, signingOut: loggingOut } = useSignOut(clearLocalSession);
+
+  function handleLogout() {
+    void signOutNow();
   }
 
   const registerActive = isRouteActive(pathname, "/suppliers/register");
@@ -215,17 +318,12 @@ export function SiteHeader() {
                   بوابة المورّد
                 </Link>
               )}
-              <button
-                type="button"
-                onClick={() => void handleLogout()}
-                disabled={loggingOut}
-                title="تسجيل الخروج"
-                aria-label="تسجيل الخروج"
-                className="pressable inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-medium text-ink-muted hover:border-danger/40 hover:text-danger disabled:opacity-60"
-              >
-                <LogOut className="h-4 w-4" />
-                خروج
-              </button>
+              <AccountMenu
+                session={session}
+                pathname={pathname}
+                onSignOut={handleLogout}
+                signingOut={loggingOut}
+              />
             </>
           )}
 
@@ -347,9 +445,18 @@ export function SiteHeader() {
                     بوابة المورّد
                   </Link>
                 )}
+                <Link
+                  href="/account"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-current={isRouteActive(pathname, "/account") ? "page" : undefined}
+                  className="pressable flex items-center justify-center gap-2 rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-semibold text-ink hover:border-brand/50"
+                >
+                  <UserRound className="h-4 w-4 text-brand" />
+                  حسابي
+                </Link>
                 <button
                   type="button"
-                  onClick={() => void handleLogout()}
+                  onClick={handleLogout}
                   disabled={loggingOut}
                   className="pressable flex items-center justify-center gap-2 rounded-xl border border-danger/30 bg-canvas px-4 py-2.5 text-sm font-medium text-danger"
                 >
