@@ -115,7 +115,7 @@ export function ServicesTab() {
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-base font-bold text-ink">{s.title}</h3>
-                    <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-semibold text-gold">{CATEGORY_LABELS[s.category]}</span>
+                    <span className="rounded-full border border-gold/50 bg-gold-soft px-2.5 py-0.5 text-xs font-semibold text-ink">{CATEGORY_LABELS[s.category]}</span>
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${s.isActive ? "bg-surface-subtle text-success" : "bg-surface-subtle text-ink-muted"}`}>
                       {s.isActive ? "فعّال" : "متوقف"}
                     </span>
@@ -138,7 +138,7 @@ export function ServicesTab() {
               </div>
               <ol className="mt-3 flex flex-wrap gap-2" aria-label="شرائح الخصم">
                 {s.tiers.map((t) => (
-                  <li key={t.id} className="rounded-lg bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent">
+                  <li key={t.id} className="rounded-lg border border-accent/50 bg-accent-soft px-3 py-1.5 text-xs font-semibold text-ink">
                     من <span className="tabular-nums">{t.minUnits}</span> وحدة: <span className="tabular-nums">{formatUsdFromCents(t.priceCents)}</span>
                   </li>
                 ))}

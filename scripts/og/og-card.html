@@ -8,13 +8,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
 <style>
-  @font-face { font-family: "Plex Arabic"; font-weight: 600; src: url("fonts/IBMPlexSansArabic-SemiBold.ttf"); }
-  @font-face { font-family: "Plex Arabic"; font-weight: 700; src: url("fonts/IBMPlexSansArabic-Bold.ttf"); }
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1200px; height: 630px; }
   body {
-    font-family: "Plex Arabic", sans-serif;
+    font-family: "Alexandria", sans-serif;
     background: #FAF7F2;
     color: #16241E;
     border: 16px solid #1B4D3E;
@@ -27,25 +28,25 @@
   .brand { display: flex; align-items: center; gap: 18px; }
   .brand img { height: 76px; }
   .seal {
-    background: #FDF6E7; color: #B7791F; border: 2px solid #EBD3A6;
-    padding: 10px 22px; border-radius: 999px; font-size: 24px; font-weight: 600;
+    background: #FDF6E7; color: #16241E; border: 2px solid #B7791F;
+    padding: 10px 22px; border-radius: 999px; font-size: 24px; font-weight: 700;
   }
-  h1 { font-size: 72px; font-weight: 700; line-height: 1.15; letter-spacing: -0.5px; }
+  h1 { font-size: 72px; font-weight: 800; line-height: 1.15; letter-spacing: -0.5px; }
   h1 em { font-style: normal; color: #C85A28; }
-  p { margin-top: 18px; font-size: 30px; line-height: 1.5; color: #4A5A52; max-width: 900px; font-weight: 600; }
+  p { margin-top: 18px; font-size: 30px; line-height: 1.5; color: #4A5A52; max-width: 900px; font-weight: 700; }
   .foot {
     display: flex; justify-content: space-between; align-items: center;
     border-top: 2px solid #DFD6C7; padding-top: 22px;
-    font-size: 26px; font-weight: 600; color: #1B4D3E;
+    font-size: 26px; font-weight: 700; color: #1B4D3E;
   }
   .num { font-variant-numeric: tabular-nums; }
-  .code { direction: ltr; unicode-bidi: isolate; font-family: ui-monospace, Menlo, monospace; color: #C85A28; }
+  .code { direction: ltr; unicode-bidi: isolate; font-family: "Montserrat", sans-serif; font-weight: 800; color: #C85A28; }
 </style>
 </head>
 <body>
   <div class="top">
-    <div class="brand"><img src="../../public/brand/jiwar-logo.svg" alt="" /></div>
-    <div class="seal">مورّدون موثّقون قانونياً</div>
+    <div class="brand"><img src="../../public/brand/svg/jiwar-horizontal-primary.svg" alt="" /></div>
+    <div class="seal">سوا بالحي.. السعر أرخص</div>
   </div>
   <div>
     <h1>كل جار ينضم <em>يخفّض السعر</em><br />على كل الحي</h1>

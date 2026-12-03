@@ -4,21 +4,25 @@
   --color-canvas: #FAF7F2;
   --color-surface: #FFFFFF;
   --color-surface-subtle: #F2ECE1;
-  --color-ink: #16241E;
-  --color-ink-muted: #4A5A52;
   --color-brand: #1B4D3E;
   --color-brand-hover: #13382D;
   --color-accent: #C85A28;
   --color-accent-soft: #FCEEE6;
   --color-gold: #B7791F;
   --color-gold-soft: #FDF6E7;
+  --color-ink: #16241E;
+  --color-ink-muted: #4A5A52;
   --color-border: #DFD6C7;
-  --color-danger: #B42318;
   --color-success: #166534;
+  --color-danger: #B42318;
+  --color-brand-light: #2E7D62;
+  --color-accent-on-brand: #E8824F;
+  --color-brand-on-brand: #7FC4A6;
 
-  --font-display: var(--font-readex), "Readex Pro", system-ui, sans-serif;
-  --font-sans: var(--font-ibm-arabic), "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --font-mono: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-alexandria), system-ui, sans-serif;
+  --font-display: var(--font-alexandria), system-ui, sans-serif;
+  --font-latin: var(--font-montserrat), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -38,8 +42,9 @@ html {
 }
 
 body {
-  background-color: #FAF7F2;
-  color: #16241E;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
   overflow-x: hidden;
   caret-color: #C85A28;
 }

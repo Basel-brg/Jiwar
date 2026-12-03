@@ -78,13 +78,13 @@ export function LivePriceDropRing({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {isPreviewActive && (
-            <span className="tabular-nums inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
-              <Sparkles className="h-3.5 w-3.5" />
+            <span className="tabular-nums inline-flex items-center gap-1 rounded-full border border-accent/50 bg-accent-soft px-2.5 py-1 text-xs font-semibold text-ink">
+              <Sparkles className="h-3.5 w-3.5 text-accent" />
               معاينة (+{previewUnits})
             </span>
           )}
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold text-gold">
-            <ShieldCheck className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold-soft px-3 py-1 text-xs font-semibold text-ink">
+            <ShieldCheck className="h-3.5 w-3.5 text-gold" />
             {supplierName}
           </span>
         </div>
@@ -143,16 +143,15 @@ export function LivePriceDropRing({
               {isPreviewActive ? "السعر المتوقع للفرد" : "السعر الحالي للفرد"}
             </span>
             <span
-              className={`tabular-nums mt-1 text-4xl font-bold tracking-tight transition-colors duration-200 ${
-                tierImprovedByPreview ? "text-accent" : "text-ink"
+              className={`tabular-nums mt-1 text-4xl font-extrabold tracking-tight transition-colors duration-200 ${
+                tierImprovedByPreview ? "text-accent" : "text-brand"
               }`}
-              style={{ fontFamily: "var(--font-display)" }}
             >
               {formatUsdFromCents(pricing.activePriceCents)}
             </span>
             {pricing.discountPercent > 0 ? (
-              <span className="tabular-nums mt-1.5 inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-bold text-accent">
-                خصم {pricing.discountPercent}% عن المفرّق (
+              <span className="tabular-nums mt-1.5 inline-flex items-center gap-1 rounded-full border border-accent/50 bg-accent-soft px-2.5 py-0.5 text-xs font-bold text-ink">
+                وفّر {pricing.discountPercent}% (
                 <span className="line-through opacity-75">
                   {formatUsdFromCents(basePriceCents)}
                 </span>
@@ -279,7 +278,7 @@ export function LivePriceDropRing({
                 setDemoClaimedUnits((prev) => Math.min(safeMaxUnits, prev + 1))
               }
               disabled={isFull}
-              className="pressable inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-surface hover:opacity-95 disabled:opacity-50"
+              className="pressable inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-surface hover:bg-brand-hover disabled:opacity-50"
             >
               {isFull
                 ? `اكتملت الحملة (${effectiveUnits}/${safeMaxUnits})`

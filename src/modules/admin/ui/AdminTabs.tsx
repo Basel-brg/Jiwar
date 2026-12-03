@@ -28,7 +28,7 @@ export function AdminTabs({ active, pendingCount }: { active: AdminTabId; pendin
               >
                 {tab.label}
                 {tab.id === "suppliers" && pendingCount > 0 && (
-                  <span className="rounded-full bg-gold-soft px-2 py-0.5 text-xs tabular-nums text-gold">
+                  <span className="rounded-full border border-gold/50 bg-gold-soft px-2 py-0.5 text-xs font-bold tabular-nums text-ink">
                     {pendingCount}
                   </span>
                 )}

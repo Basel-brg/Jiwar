@@ -11,9 +11,9 @@ interface PoolCardProps {
 
 const STATUS_BADGE_CLASSES: Readonly<Record<PoolStatus, string>> = {
   OPEN: "border-brand/25 bg-surface/95 text-brand",
-  LOCKED: "border-gold/35 bg-gold-soft text-gold",
-  SHIPPING: "border-accent/35 bg-accent-soft text-accent",
-  DELIVERED: "border-success/30 bg-surface/95 text-success",
+  LOCKED: "border-gold/50 bg-gold-soft text-ink",
+  SHIPPING: "border-accent/50 bg-accent-soft text-ink",
+  DELIVERED: "bg-success text-surface",
 };
 
 const CTA_LABEL_BY_STATUS: Readonly<Record<PoolStatus, string>> = {
@@ -36,7 +36,7 @@ export function PoolCard({ pool }: PoolCardProps) {
           src={pool.imageUrl}
           alt={pool.title}
           fill
-          sizes="(max-width: 768px) 100vw, 50vw"
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.02]"
         />
 
@@ -63,21 +63,20 @@ export function PoolCard({ pool }: PoolCardProps) {
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-ink-muted">
             <span className="inline-flex items-center gap-1 font-semibold text-brand">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
               <span>{pool.supplierName}</span>
-              {pool.supplierVerified && (
-                <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-gold">
-                  موثّق قانونياً
-                </span>
-              )}
             </span>
-            <span className="tabular-nums">الوحدة: {pool.unitLabel}</span>
+            {pool.supplierVerified && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-gold/50 bg-gold-soft px-2.5 py-0.5 text-[11px] font-semibold text-ink">
+                <ShieldCheck className="h-3 w-3 shrink-0 text-gold" />
+                <span>مورّد موثّق قانونياً</span>
+              </span>
+            )}
           </div>
 
           <h3 className="mt-2.5 text-lg font-bold leading-snug text-ink sm:text-xl">
             {pool.title}
           </h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-muted line-clamp-1">
             {pool.description}
           </p>
         </div>
@@ -86,7 +85,7 @@ export function PoolCard({ pool }: PoolCardProps) {
           <div className="flex items-baseline justify-between gap-4">
             <div>
               <span className="block text-xs font-medium text-ink-muted">
-                السعر الحالي لكل جار
+                السعر الحالي
               </span>
               <div className="mt-0.5 flex items-baseline gap-2">
                 <span className="tabular-nums text-2xl font-bold text-ink">
@@ -102,7 +101,7 @@ export function PoolCard({ pool }: PoolCardProps) {
 
             <div className="text-end">
               <span className="block text-xs font-medium text-ink-muted">
-                هدف الجملة الكامل
+                سعر الجملة المستهدف
               </span>
               <span className="tabular-nums text-lg font-bold text-brand">
                 {formatUsdFromCents(pool.pricing.lowestTierPriceCents)}
@@ -114,11 +113,11 @@ export function PoolCard({ pool }: PoolCardProps) {
             <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
               <span className="tabular-nums inline-flex items-center gap-1 text-ink">
                 <Users className="h-3.5 w-3.5 text-brand" />
-                انضم {pool.claimedUnits} من أصل {pool.maxUnits} جيران
+                انضم {pool.claimedUnits} / {pool.maxUnits} جار
               </span>
               <span className="tabular-nums text-accent">
                 {pool.pricing.nextTier !== null
-                  ? `باقي ${pool.pricing.nextTier.unitsRemaining} لهبوط السعر التالي`
+                  ? `باقي ${pool.pricing.nextTier.unitsRemaining} لهبوط السعر`
                   : "أقل سعر جملة مفعّل!"}
               </span>
             </div>
@@ -141,7 +140,7 @@ export function PoolCard({ pool }: PoolCardProps) {
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <span className="tabular-nums text-xs font-semibold text-ink-muted">
-              وفّر الحي حتى الآن:{" "}
+              وفّر الحي:{" "}
               <strong className="text-brand">
                 {formatUsdFromCents(pool.pricing.totalNeighborhoodSavedCents)}
               </strong>
@@ -149,7 +148,7 @@ export function PoolCard({ pool }: PoolCardProps) {
 
             <Link
               href={`/pools/${pool.slug}`}
-              className="pressable inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-xs font-semibold text-canvas hover:bg-brand-hover sm:text-sm"
+              className="pressable inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-xs font-semibold text-surface hover:bg-brand-hover active:scale-[0.97] sm:text-sm"
             >
               <span>{CTA_LABEL_BY_STATUS[pool.status]}</span>
               <ArrowLeft className="h-4 w-4" />
@@ -171,37 +170,36 @@ export function PoolCardSkeleton() {
       <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <div className="h-4 w-44 rounded-full bg-surface-subtle" />
+            <div className="h-4 w-32 rounded-full bg-surface-subtle" />
             <div className="h-4 w-20 rounded-full bg-surface-subtle" />
           </div>
           <div className="h-6 w-4/5 rounded-lg bg-surface-subtle" />
           <div className="h-4 w-full rounded-lg bg-surface-subtle" />
-          <div className="h-4 w-2/3 rounded-lg bg-surface-subtle" />
         </div>
 
         <div className="mt-5 space-y-4 border-t border-border pt-4">
           <div className="flex items-baseline justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="h-3 w-24 rounded bg-surface-subtle" />
-              <div className="h-7 w-28 rounded-lg bg-surface-subtle" />
+              <div className="h-3 w-20 rounded bg-surface-subtle" />
+              <div className="h-7 w-24 rounded-lg bg-surface-subtle" />
             </div>
             <div className="space-y-1.5 text-end">
-              <div className="h-3 w-24 rounded bg-surface-subtle" />
+              <div className="h-3 w-20 rounded bg-surface-subtle" />
               <div className="h-6 w-20 rounded-lg bg-surface-subtle" />
             </div>
           </div>
 
           <div className="space-y-2">
             <div className="flex justify-between">
-              <div className="h-3 w-32 rounded bg-surface-subtle" />
-              <div className="h-3 w-28 rounded bg-surface-subtle" />
+              <div className="h-3 w-24 rounded bg-surface-subtle" />
+              <div className="h-3 w-20 rounded bg-surface-subtle" />
             </div>
             <div className="h-2.5 w-full rounded-full bg-surface-subtle" />
           </div>
 
           <div className="flex items-center justify-between gap-3 pt-1">
-            <div className="h-4 w-32 rounded bg-surface-subtle" />
-            <div className="h-10 w-36 rounded-xl bg-surface-subtle" />
+            <div className="h-4 w-28 rounded bg-surface-subtle" />
+            <div className="h-10 w-32 rounded-xl bg-surface-subtle" />
           </div>
         </div>
       </div>

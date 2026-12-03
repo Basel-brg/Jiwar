@@ -152,7 +152,7 @@ export function JoinPoolPanel({
                   ? "اكتمل عدد الحصص في هذه الجمعية"
                   : "أُغلق باب الانضمام لهذه الحملة"}
               </h2>
-              <span className="inline-flex items-center rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-bold text-gold">
+              <span className="inline-flex items-center rounded-full border border-gold/50 bg-gold-soft px-2.5 py-0.5 text-xs font-bold text-ink">
                 {STATUS_LABELS[pool.status]}
               </span>
             </div>
