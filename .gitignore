@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build & Framework Outputs
+.next/
+out/
+dist/
+build/
+.turbo/
+
+# Environment & Secrets (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*service-account*.json
+firebase-debug*.log
+
+# Testing & Coverage
+coverage/
+playwright-report/
+test-results/
+
+# Local Databases & OS
+*.db
+*.sqlite*
+.DS_Store
+.vercel
