@@ -15,5 +15,12 @@ export default async function AccountPage() {
   if (session === null) {
     redirect("/login?redirect=/account");
   }
+  // Suppliers and admins have their own portals; only neighbors see the account page.
+  if (session.role === "SUPPLIER") {
+    redirect("/supplier");
+  }
+  if (session.role === "ADMIN") {
+    redirect("/admin");
+  }
   return <AccountView />;
 }
