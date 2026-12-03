@@ -1,61 +1,235 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
-  MapPin,
-  ShieldCheck,
+  AlertCircle,
   ArrowLeft,
-  Users,
   FileCheck2,
   GitMerge,
-  TicketCheck,
+  MapPin,
+  RotateCcw,
   Search,
+  SearchX,
+  ShieldCheck,
+  TicketCheck,
+  X,
 } from "lucide-react";
 import { LivePriceDropRing } from "@/modules/pools/ui/LivePriceDropRing";
+import { PoolCard, PoolCardSkeleton } from "@/modules/pools/ui/PoolCard";
+import { HERO_DEMO_TIERS } from "@/modules/pools/data/prototype-pools";
 import {
-  HERO_DEMO_TIERS,
-  PROTOTYPE_POOLS,
-} from "@/modules/pools/data/prototype-pools";
-import { formatUsdFromCents } from "@/lib/pricing";
-import type { PoolCategory } from "@/types/contracts";
+  CATEGORY_LABELS,
+  PoolCategorySchema,
+  SYRIAN_CITIES,
+  fetchPublicPools,
+} from "@/modules/pools/ui/public-api";
+import type { PoolCategory, PoolSummaryCardContract } from "@/types/contracts";
 
-const CATEGORY_LABELS: Record<PoolCategory | "ALL", string> = {
+type CategoryFilter = PoolCategory | "ALL";
+
+const CATEGORY_FILTERS: readonly CategoryFilter[] = [
+  "ALL",
+  "SOLAR",
+  "FUEL",
+  "GROCERIES",
+  "UNIVERSITY",
+];
+
+const CATEGORY_FILTER_LABELS: Readonly<Record<CategoryFilter, string>> = {
   ALL: "كل الاحتياجات",
-  SOLAR: "طاقة شمسية",
-  FUEL: "تدفئة ومازوت",
-  GROCERIES: "مونة البيت",
-  UNIVERSITY: "مستلزمات جامعية",
+  ...CATEGORY_LABELS,
 };
 
-const CITIES = ["الكل", "حلب", "دمشق", "حمص", "اللاذقية"] as const;
+const CITY_FILTERS: readonly string[] = ["الكل", ...SYRIAN_CITIES];
+
+const NEIGHBORHOOD_SUGGESTIONS: readonly string[] = [
+  "حي الشهباء",
+  "المزة",
+  "حي الإنشاءات",
+  "المشروع السابع",
+  "الفرقان",
+  "باب توما",
+  "الوعر",
+  "الزراعة",
+];
+
+type PoolsLoadState =
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "success"; pools: PoolSummaryCardContract[] };
+
+function parseCityParam(raw: string | null): string {
+  if (raw === null) {
+    return "الكل";
+  }
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : "الكل";
+}
+
+function parseCategoryParam(raw: string | null): CategoryFilter {
+  if (raw === null) {
+    return "ALL";
+  }
+  const parsed = PoolCategorySchema.safeParse(raw.trim().toUpperCase());
+  return parsed.success ? parsed.data : "ALL";
+}
 
 export function HomeShowcase() {
-  const [selectedCity, setSelectedCity] = useState<string>("الكل");
-  const [selectedCategory, setSelectedCategory] = useState<
-    PoolCategory | "ALL"
-  >("ALL");
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const searchParamsString = searchParams.toString();
 
-  const filteredPools = PROTOTYPE_POOLS.filter((pool) => {
-    const matchesCity = selectedCity === "الكل" || pool.city === selectedCity;
-    const matchesCategory =
-      selectedCategory === "ALL" || pool.category === selectedCategory;
-    const normalizedQuery = searchQuery.trim();
-    const matchesQuery =
-      normalizedQuery.length === 0 ||
-      pool.title.includes(normalizedQuery) ||
-      pool.neighborhood.includes(normalizedQuery) ||
-      pool.supplierName.includes(normalizedQuery);
+  const urlCity = parseCityParam(searchParams.get("city"));
+  const urlNeighborhood = (searchParams.get("neighborhood") ?? "").trim();
+  const urlCategory = parseCategoryParam(searchParams.get("category"));
+  const urlQ = (searchParams.get("q") ?? "").trim();
 
-    return matchesCity && matchesCategory && matchesQuery;
+  const [neighborhoodInput, setNeighborhoodInput] =
+    useState<string>(urlNeighborhood);
+  const [queryInput, setQueryInput] = useState<string>(urlQ);
+  const [retryNonce, setRetryNonce] = useState<number>(0);
+  const [loadState, setLoadState] = useState<PoolsLoadState>({
+    status: "loading",
   });
+
+  useEffect(() => {
+    setNeighborhoodInput(urlNeighborhood);
+  }, [urlNeighborhood]);
+
+  useEffect(() => {
+    setQueryInput(urlQ);
+  }, [urlQ]);
+
+  function replaceUrlParams(overrides: {
+    city?: string;
+    neighborhood?: string;
+    category?: CategoryFilter;
+    q?: string;
+  }) {
+    const nextCity = (overrides.city ?? urlCity).trim();
+    const nextNeighborhood = (
+      overrides.neighborhood ?? neighborhoodInput
+    ).trim();
+    const nextCategory = overrides.category ?? urlCategory;
+    const nextQ = (overrides.q ?? queryInput).trim();
+
+    const params = new URLSearchParams();
+    if (nextCity.length > 0 && nextCity !== "الكل") {
+      params.set("city", nextCity);
+    }
+    if (nextNeighborhood.length > 0) {
+      params.set("neighborhood", nextNeighborhood);
+    }
+    if (nextCategory !== "ALL") {
+      params.set("category", nextCategory);
+    }
+    if (nextQ.length > 0) {
+      params.set("q", nextQ);
+    }
+
+    const nextQs = params.toString();
+    if (nextQs === searchParamsString) {
+      return;
+    }
+
+    const target = nextQs.length > 0 ? `${pathname}?${nextQs}` : pathname;
+    router.replace(target, { scroll: false });
+  }
+
+  useEffect(() => {
+    const trimmedNeighborhood = neighborhoodInput.trim();
+    const trimmedQuery = queryInput.trim();
+
+    if (trimmedNeighborhood === urlNeighborhood && trimmedQuery === urlQ) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      const params = new URLSearchParams(searchParamsString);
+      if (trimmedNeighborhood.length > 0) {
+        params.set("neighborhood", trimmedNeighborhood);
+      } else {
+        params.delete("neighborhood");
+      }
+      if (trimmedQuery.length > 0) {
+        params.set("q", trimmedQuery);
+      } else {
+        params.delete("q");
+      }
+
+      const nextQs = params.toString();
+      if (nextQs !== searchParamsString) {
+        const target = nextQs.length > 0 ? `${pathname}?${nextQs}` : pathname;
+        router.replace(target, { scroll: false });
+      }
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [
+    neighborhoodInput,
+    queryInput,
+    urlNeighborhood,
+    urlQ,
+    searchParamsString,
+    pathname,
+    router,
+  ]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoadState({ status: "loading" });
+
+    void fetchPublicPools({
+      city: urlCity === "الكل" ? undefined : urlCity,
+      neighborhood: urlNeighborhood.length > 0 ? urlNeighborhood : undefined,
+      category: urlCategory === "ALL" ? undefined : urlCategory,
+      q: urlQ.length > 0 ? urlQ : undefined,
+    })
+      .then((results) => {
+        if (!cancelled) {
+          setLoadState({ status: "success", pools: results });
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          const message =
+            error instanceof Error && error.message.length > 0
+              ? error.message
+              : "تعذّر تحميل جمعيات الأحياء حالياً. يرجى المحاولة مرة أخرى.";
+          setLoadState({ status: "error", message });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [urlCity, urlNeighborhood, urlCategory, urlQ, retryNonce]);
+
+  function handleResetFilters() {
+    setNeighborhoodInput("");
+    setQueryInput("");
+    if (searchParamsString.length > 0) {
+      router.replace(pathname, { scroll: false });
+    }
+  }
+
+  const hasActiveFilters =
+    urlCity !== "الكل" ||
+    urlNeighborhood.length > 0 ||
+    urlCategory !== "ALL" ||
+    urlQ.length > 0 ||
+    neighborhoodInput.trim().length > 0 ||
+    queryInput.trim().length > 0;
 
   return (
     <div>
-      {/* Hero Section: One clear focal point — Story + Live Price-Drop Ring */}
-      <section className="border-b border-border bg-gradient-to-b from-surface-subtle/60 to-canvas">
+      {/* Hero Section: Story + Interactive Live Price-Drop Ring */}
+      <section className="border-b border-border bg-surface-subtle/45">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:px-8 lg:py-16">
           <div className="space-y-6">
             <h1 className="text-3xl font-bold leading-[1.2] tracking-tight text-ink sm:text-5xl">
@@ -88,7 +262,6 @@ export function HomeShowcase() {
               </Link>
             </div>
 
-            {/* Crisp Ledger Strip (Not a hero-metric template) */}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-5 text-xs font-medium text-ink-muted sm:text-sm">
               <span className="inline-flex items-center gap-1.5 text-ink">
                 <ShieldCheck className="h-4 w-4 text-brand" />
@@ -105,7 +278,6 @@ export function HomeShowcase() {
             </div>
           </div>
 
-          {/* Signature UX Hook Centerpiece */}
           <div>
             <LivePriceDropRing
               title="بطارية طاقة شمسية 200Ah — حملة الحي"
@@ -122,7 +294,7 @@ export function HomeShowcase() {
         </div>
       </section>
 
-      {/* Architectural Process Ledger (Horizontal Continuous Flow, Not Equal Icon Cards) */}
+      {/* Architectural Process Ledger (Horizontal Continuous Flow) */}
       <section className="border-b border-border bg-surface">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="grid divide-y divide-border lg:grid-cols-3 lg:divide-x lg:divide-y-0 lg:divide-x-reverse">
@@ -168,7 +340,10 @@ export function HomeShowcase() {
                 <p className="mt-1 text-sm leading-relaxed text-ink-muted">
                   عند اكتمال العدد يُقفل السعر على أقل شريحة، ويصل الطلب لنقطة
                   معتمدة بالحي ليُسلَّم عبر مطابقة كود{" "}
-                  <code className="font-mono text-xs text-ink">JW-4829</code>.
+                  <code className="tabular-nums font-mono text-xs text-ink">
+                    JW-4829
+                  </code>
+                  .
                 </p>
               </div>
             </div>
@@ -177,7 +352,10 @@ export function HomeShowcase() {
       </section>
 
       {/* Active Neighborhood Pools Explorer */}
-      <section id="pools" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <section
+        id="pools"
+        className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"
+      >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="text-2xl font-bold text-ink sm:text-3xl">
@@ -192,21 +370,26 @@ export function HomeShowcase() {
             className="pressable inline-flex items-center gap-1.5 self-start rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-brand hover:border-brand/50"
           >
             <ShieldCheck className="h-4 w-4" />
-            تصفح قائمة المورّدين المعتمدين
+            تصفح قائمة المورّدين الموثّقين
           </Link>
         </div>
 
-        {/* Filter Bar */}
-        <div className="mt-6 rounded-2xl border border-border bg-surface p-4">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap items-center gap-2">
-              {CITIES.map((city) => {
-                const active = selectedCity === city;
+        {/* URL-Synced Filter Bar */}
+        <div className="mt-6 space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div
+              role="group"
+              aria-label="تصفية حسب المدينة"
+              className="flex flex-wrap items-center gap-2"
+            >
+              {CITY_FILTERS.map((city) => {
+                const active = urlCity === city;
                 return (
                   <button
                     key={city}
                     type="button"
-                    onClick={() => setSelectedCity(city)}
+                    aria-pressed={active}
+                    onClick={() => replaceUrlParams({ city })}
                     className={`pressable rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-sm ${
                       active
                         ? "bg-brand text-canvas"
@@ -219,200 +402,186 @@ export function HomeShowcase() {
               })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {(Object.keys(CATEGORY_LABELS) as Array<PoolCategory | "ALL">).map(
-                (cat) => {
-                  const active = selectedCategory === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`pressable rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
-                        active
-                          ? "border-accent bg-accent-soft text-accent"
-                          : "border-border bg-canvas text-ink-muted hover:text-ink"
-                      }`}
-                    >
-                      {CATEGORY_LABELS[cat]}
-                    </button>
-                  );
-                }
-              )}
+            <div
+              role="group"
+              aria-label="تصفية حسب الفئة"
+              className="flex flex-wrap items-center gap-2"
+            >
+              {CATEGORY_FILTERS.map((cat) => {
+                const active = urlCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => replaceUrlParams({ category: cat })}
+                    className={`pressable rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
+                      active
+                        ? "border-accent bg-accent-soft text-accent"
+                        : "border-border bg-canvas text-ink-muted hover:text-ink"
+                    }`}
+                  >
+                    {CATEGORY_FILTER_LABELS[cat]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <label htmlFor="neighborhood-filter" className="sr-only">
+                تصفية حسب الحي
+              </label>
+              <MapPin className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent" />
+              <input
+                id="neighborhood-filter"
+                type="text"
+                list="jiwar-neighborhood-suggestions"
+                value={neighborhoodInput}
+                onChange={(e) => setNeighborhoodInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    replaceUrlParams({ neighborhood: neighborhoodInput });
+                  }
+                }}
+                placeholder="اختر أو اكتب اسم الحي (مثال: الشهباء، المزة)..."
+                className="w-full rounded-xl border border-border bg-canvas py-2.5 ps-9 pe-3 text-sm text-ink placeholder:text-ink-muted"
+              />
+              <datalist id="jiwar-neighborhood-suggestions">
+                {NEIGHBORHOOD_SUGGESTIONS.map((item) => (
+                  <option key={item} value={item} />
+                ))}
+              </datalist>
             </div>
 
-            <div className="relative min-w-[230px]">
+            <div className="relative flex-1">
               <label htmlFor="pool-search" className="sr-only">
-                ابحث باسم الحي أو السلعة
+                ابحث باسم السلعة أو المورّد أو الحي
               </label>
               <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
               <input
                 id="pool-search"
                 type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="ابحث بالحي أو السلعة..."
-                className="w-full rounded-xl border border-border bg-canvas py-2 ps-9 pe-3 text-sm text-ink placeholder:text-ink-muted"
+                value={queryInput}
+                onChange={(e) => setQueryInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    replaceUrlParams({ q: queryInput });
+                  }
+                }}
+                placeholder="ابحث بالسلعة أو المورّد أو الحي..."
+                className="w-full rounded-xl border border-border bg-canvas py-2.5 ps-9 pe-3 text-sm text-ink placeholder:text-ink-muted"
               />
             </div>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="pressable inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-subtle px-4 py-2.5 text-xs font-semibold text-ink hover:border-brand/40 sm:text-sm"
+              >
+                <X className="h-4 w-4 text-accent" />
+                مسح الفلاتر
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Pool Listings */}
-        {filteredPools.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-border bg-surface p-12 text-center">
-            <p className="text-lg font-bold text-ink">
-              لا توجد جمعية مفتوحة تطابق هذا البحث في الحي حالياً
+        {/* 4 Mandatory States: Loading Skeleton | Error + Retry | Empty | Success */}
+        {loadState.status === "loading" && (
+          <div
+            aria-busy="true"
+            aria-label="جاري تحميل جمعيات الأحياء"
+            className="mt-8 grid gap-6 md:grid-cols-2"
+          >
+            <PoolCardSkeleton />
+            <PoolCardSkeleton />
+            <PoolCardSkeleton />
+            <PoolCardSkeleton />
+          </div>
+        )}
+
+        {loadState.status === "error" && (
+          <div
+            role="alert"
+            className="mt-8 rounded-2xl border border-danger/30 bg-surface p-10 text-center"
+          >
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-danger">
+              <AlertCircle className="h-6 w-6" />
+            </div>
+            <h3 className="mt-4 text-lg font-bold text-ink">
+              تعذّر جلب حملات الأحياء
+            </h3>
+            <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-muted">
+              {loadState.message}
             </p>
-            <p className="mt-1.5 text-sm text-ink-muted">
-              يمكنك أن تكون أول جار يفتح جمعية لحيك باختيار عرض من أحد المورّدين
-              المعتمدين.
-            </p>
-            <div className="mt-5 flex justify-center gap-3">
+            <div className="mt-5 flex justify-center">
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedCity("الكل");
-                  setSelectedCategory("ALL");
-                  setSearchQuery("");
-                }}
-                className="pressable rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-semibold text-ink"
+                onClick={() => setRetryNonce((prev) => prev + 1)}
+                className="pressable inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-canvas hover:bg-brand-hover"
               >
-                إظهار كل الجمعيات
+                <RotateCcw className="h-4 w-4" />
+                إعادة المحاولة
               </button>
+            </div>
+          </div>
+        )}
+
+        {loadState.status === "success" && loadState.pools.length === 0 && (
+          <div className="mt-8 rounded-2xl border border-border bg-surface p-10 text-center sm:p-12">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-subtle text-ink-muted">
+              <SearchX className="h-6 w-6" />
+            </div>
+            <h3 className="mt-4 text-lg font-bold text-ink">
+              لا توجد جمعية مفتوحة تطابق هذا البحث في الحي حالياً
+            </h3>
+            <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-ink-muted">
+              يمكنك إعادة ضبط الفلاتر لعرض جميع الحملات النشطة، أو أن تكون أول
+              جار يفتح جمعية لحيك باختيار عرض من أحد المورّدين الموثّقين.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="pressable inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-semibold text-ink hover:border-brand/40"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  إعادة ضبط الفلاتر
+                </button>
+              )}
               <Link
                 href="/create"
-                className="pressable rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-canvas"
+                className="pressable inline-flex items-center gap-1.5 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-canvas hover:bg-brand-hover"
               >
                 افتح جمعية لحيك الآن
+                <ArrowLeft className="h-4 w-4" />
               </Link>
             </div>
           </div>
-        ) : (
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            {filteredPools.map((pool) => {
-              const fillPercent = Math.min(
-                100,
-                Math.round((pool.claimedUnits / pool.maxUnits) * 100)
-              );
+        )}
 
-              return (
-                <article
-                  key={pool.id}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-colors hover:border-brand/50"
-                >
-                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-subtle">
-                    <Image
-                      src={pool.imageUrl}
-                      alt={pool.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.02]"
-                    />
-                    <div className="absolute top-3 start-3 flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-ink/85 px-3 py-1 text-xs font-semibold text-canvas backdrop-blur-sm">
-                        <MapPin className="h-3.5 w-3.5 text-accent" />
-                        {pool.city} · {pool.neighborhood}
-                      </span>
-                      <span className="rounded-full bg-surface/95 px-2.5 py-1 text-xs font-semibold text-ink">
-                        {CATEGORY_LABELS[pool.category]}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                    <div>
-                      <div className="flex items-center justify-between gap-2 text-xs font-medium text-ink-muted">
-                        <span className="inline-flex items-center gap-1 text-brand font-semibold">
-                          <ShieldCheck className="h-3.5 w-3.5" />
-                          {pool.supplierName}
-                        </span>
-                        <span className="tabular-nums">
-                          الوحدة: {pool.unitLabel}
-                        </span>
-                      </div>
-
-                      <h3 className="mt-2 text-lg font-bold leading-snug text-ink sm:text-xl">
-                        {pool.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-                        {pool.description}
-                      </p>
-                    </div>
-
-                    <div className="mt-5 space-y-4 border-t border-border pt-4">
-                      {/* Price Comparison Row */}
-                      <div className="flex items-baseline justify-between gap-4">
-                        <div>
-                          <span className="block text-xs font-medium text-ink-muted">
-                            السعر الحالي لكل جار
-                          </span>
-                          <div className="mt-0.5 flex items-baseline gap-2">
-                            <span className="tabular-nums text-2xl font-bold text-ink">
-                              {formatUsdFromCents(pool.pricing.activePriceCents)}
-                            </span>
-                            <span className="tabular-nums text-sm text-ink-muted line-through">
-                              {formatUsdFromCents(pool.basePriceCents)}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="text-end">
-                          <span className="block text-xs font-medium text-ink-muted">
-                            هدف الجملة الكامل
-                          </span>
-                          <span className="tabular-nums text-lg font-bold text-brand">
-                            {formatUsdFromCents(
-                              pool.pricing.lowestTierPriceCents
-                            )}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Completion Meter */}
-                      <div>
-                        <div className="mb-1.5 flex items-center justify-between text-xs font-semibold">
-                          <span className="tabular-nums inline-flex items-center gap-1 text-ink">
-                            <Users className="h-3.5 w-3.5 text-brand" />
-                            انضم {pool.claimedUnits} من أصل {pool.maxUnits} جيران
-                          </span>
-                          <span className="tabular-nums text-accent">
-                            {pool.pricing.nextTier !== null
-                              ? `باقي ${pool.pricing.nextTier.unitsRemaining} لهبوط السعر التالي`
-                              : "أقل سعر جملة مفعّل!"}
-                          </span>
-                        </div>
-                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-subtle">
-                          <div
-                            className="h-full rounded-full bg-brand transition-all duration-300"
-                            style={{ width: `${fillPercent}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between gap-3 pt-1">
-                        <span className="tabular-nums text-xs font-semibold text-ink-muted">
-                          وفّر الحي حتى الآن:{" "}
-                          <strong className="text-brand">
-                            {formatUsdFromCents(
-                              pool.pricing.totalNeighborhoodSavedCents
-                            )}
-                          </strong>
-                        </span>
-                        <Link
-                          href={`/pools/${pool.slug}`}
-                          className="pressable inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-xs font-semibold text-canvas hover:bg-brand-hover sm:text-sm"
-                        >
-                          انضم لحملة الحي
-                          <ArrowLeft className="h-4 w-4" />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+        {loadState.status === "success" && loadState.pools.length > 0 && (
+          <>
+            <div className="mt-6 flex items-center justify-between text-xs font-medium text-ink-muted sm:text-sm">
+              <span className="tabular-nums">
+                عرض {loadState.pools.length} جمعية نشطة
+              </span>
+              {urlCity !== "الكل" && (
+                <span>
+                  المدينة المختارة:{" "}
+                  <strong className="text-ink">{urlCity}</strong>
+                </span>
+              )}
+            </div>
+            <div className="mt-4 grid gap-6 md:grid-cols-2">
+              {loadState.pools.map((pool) => (
+                <PoolCard key={pool.id} pool={pool} />
+              ))}
+            </div>
+          </>
         )}
       </section>
     </div>
