@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { LoginForm } from "@/modules/supplier/ui/LoginForm";
 import { safeRedirectPath } from "@/modules/supplier/schemas";
+import { JiwarLogo } from "@/components/brand/JiwarLogo";
 
 export const metadata: Metadata = { title: "تسجيل الدخول" };
 
@@ -20,7 +21,10 @@ export default async function LoginPage(props: { searchParams: Promise<{ redirec
   return (
     <div className="mx-auto grid max-w-5xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_24rem] lg:gap-16 lg:py-20">
       <div className="max-w-md">
-        <h1 className="font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">
+        <div className="mb-6">
+          <JiwarLogo size="md" />
+        </div>
+        <h1 className="font-extrabold text-3xl leading-tight text-ink sm:text-4xl">
           أهلاً بعودتك إلى بوابة جِوار
         </h1>
         <p className="mt-4 leading-relaxed text-ink-muted">

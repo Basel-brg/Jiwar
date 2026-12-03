@@ -6,19 +6,15 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
-  FileCheck2,
-  GitMerge,
   MapPin,
   RotateCcw,
   Search,
   SearchX,
   ShieldCheck,
-  TicketCheck,
   X,
 } from "lucide-react";
-import { LivePriceDropRing } from "@/modules/pools/ui/LivePriceDropRing";
+import { HeroPhoneShowcase } from "@/modules/pools/ui/HeroPhoneShowcase";
 import { PoolCard, PoolCardSkeleton } from "@/modules/pools/ui/PoolCard";
-import { HERO_DEMO_TIERS } from "@/modules/pools/data/prototype-pools";
 import {
   CATEGORY_LABELS,
   PoolCategorySchema,
@@ -228,141 +224,158 @@ export function HomeShowcase() {
 
   return (
     <div>
-      {/* Hero Section: Story + Interactive Live Price-Drop Ring */}
-      <section className="border-b border-border bg-surface-subtle/45">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:px-8 lg:py-16">
-          <div className="space-y-6">
-            <h1 className="text-3xl font-bold leading-[1.2] tracking-tight text-ink sm:text-5xl">
-              اشترِ لحارتك بسعر الجملة، وكل جار ينضم يخفّض السعر على الجميع
+      {/* Section 1 — Editorial 2-Column Hero */}
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-5">
+            <h1 className="text-4xl font-extrabold leading-[1.3] tracking-tight text-ink sm:text-5xl">
+              سوا بالحي..
+              <br />
+              <span className="text-brand">السعر أرخص</span> للجميع
             </h1>
 
-            <p className="max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
-              بدل فوضى مجموعات الواتساب وأسعار المفرّق المرتفعة، تجمّع{" "}
-              <strong className="font-semibold text-ink">جِوار</strong> طلبات
-              سكان الحي الواحد على الطاقة الشمسية والمازوت والمونة مباشرة من{" "}
-              <strong className="font-semibold text-ink">
-                مورّدين مرخّصين وموثّقين قانونياً
-              </strong>{" "}
-              مع تسليم موحّد بكود استلام خاص.
+            <p className="mt-4 text-base leading-relaxed text-ink-muted sm:text-lg">
+              تجمع جوار طلبات الجيران لشراء الأساسيات بسعر الجملة.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
-                href="#pools"
-                className="pressable inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-sm font-semibold text-canvas hover:bg-brand-hover sm:text-base"
+                href="#active-pools"
+                className="pressable inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-sm font-bold text-surface hover:bg-brand-hover active:scale-[0.97] sm:text-base"
               >
-                استكشف جمعيات حيك الآن
+                استكشف الجمعيات
                 <ArrowLeft className="h-4 w-4" />
               </a>
               <Link
                 href="/create"
-                className="pressable inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-5 py-3.5 text-sm font-semibold text-ink hover:border-brand/50 sm:text-base"
+                className="pressable inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-5 py-3.5 text-sm font-semibold text-ink hover:border-brand/50 active:scale-[0.97] sm:text-base"
               >
-                افتح جمعية من مورّد معتمد
+                افتح جمعية لحيك
               </Link>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-5 text-xs font-medium text-ink-muted sm:text-sm">
-              <span className="inline-flex items-center gap-1.5 text-ink">
-                <ShieldCheck className="h-4 w-4 text-brand" />
-                مستندات المورّدين مفحوصة من الإدارة
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-ink">
-                <GitMerge className="h-4 w-4 text-accent" />
-                منع تكرار الجمعيات في نفس الحي تلقائياً
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-ink">
-                <TicketCheck className="h-4 w-4 text-gold" />
-                كود استلام فريد JW-XXXX عند التسليم
-              </span>
-            </div>
+            <p className="mt-3 text-xs font-medium text-ink-muted">
+              انضم لجيرانك ووفّر حتى 30%
+            </p>
           </div>
 
-          <div>
-            <LivePriceDropRing
-              title="بطارية طاقة شمسية 200Ah — حملة الحي"
-              neighborhoodLabel="حلب · حي الشهباء"
-              supplierName="شركة النور (موثّق قانونياً)"
-              unitLabel="بطارية 200Ah"
-              basePriceCents={9500}
-              maxUnits={10}
-              initialClaimedUnits={6}
-              tiers={HERO_DEMO_TIERS}
-              interactiveDemo
-            />
+          <div className="lg:col-span-7">
+            <HeroPhoneShowcase />
           </div>
         </div>
       </section>
 
-      {/* Architectural Process Ledger (Horizontal Continuous Flow) */}
-      <section className="border-b border-border bg-surface">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="grid divide-y divide-border lg:grid-cols-3 lg:divide-x lg:divide-y-0 lg:divide-x-reverse">
-            <div className="flex items-start gap-4 pb-6 lg:pb-0 lg:pe-8">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-subtle text-brand">
-                <FileCheck2 className="h-5 w-5" />
-              </span>
+      {/* Section 2 — Clean "كيف بيشتغل جوار" Section */}
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+          <h2 className="text-2xl font-bold text-ink sm:text-3xl">
+            كيف بيشتغل جوار
+          </h2>
+          <p className="mt-1.5 text-sm text-ink-muted sm:text-base">
+            ثلاث خطوات بسيطة لتحصل على سعر الجملة مع جيرانك.
+          </p>
+        </div>
+
+        <div className="mt-6 rounded-3xl border border-border bg-surface p-6 sm:p-8 lg:p-10">
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7 space-y-6">
               <div>
-                <h2 className="text-base font-bold text-ink">
-                  مورّدون بترخيص قانوني موثّق فقط
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-                  يرفع المورّد سجله التجاري ورخصته الرسمية وتراجعها الإدارة قبل
-                  السماح بإدراج أي سلعة في كتالوج الجمعيات.
+                <h3 className="text-xl font-bold text-ink sm:text-2xl">
+                  ابحث عن حيك
+                </h3>
+                <p className="mt-1 text-sm text-ink-muted">
+                  اختر الجمعية الأقرب لك وانضم بكبسة زر.
                 </p>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="space-y-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold tabular-nums text-surface">
+                    1
+                  </div>
+                  <h4 className="text-sm font-bold text-ink">
+                    اختر حيك وحملتك
+                  </h4>
+                  <p className="text-xs text-ink-muted leading-relaxed">
+                    تصفح جمعيات المورّدين الموثّقين.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold tabular-nums text-surface">
+                    2
+                  </div>
+                  <h4 className="text-sm font-bold text-ink">
+                    انضم لينزل السعر
+                  </h4>
+                  <p className="text-xs text-ink-muted leading-relaxed">
+                    كل جار جديد يخفض السعر للكل.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold tabular-nums text-surface">
+                    3
+                  </div>
+                  <h4 className="text-sm font-bold text-ink">
+                    استلم بكود JW-XXXX
+                  </h4>
+                  <p className="text-xs text-ink-muted leading-relaxed">
+                    تسليم موحّد من نقطة الحي.
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className="flex items-start gap-4 py-6 lg:px-8 lg:py-0">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                <GitMerge className="h-5 w-5" />
-              </span>
-              <div>
-                <h2 className="text-base font-bold text-ink">
-                  حارس ذكي يمنع تشتيت جيران الحي الواحد
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-                  إذا حاول جار فتح جمعية جديدة وكانت هناك جمعية مفتوحة لنفس
-                  الغرض في حيه، يوجّهه النظام للانضمام إليها فوراً ليكتمل العدد
-                  أسرع.
-                </p>
-              </div>
-            </div>
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-brand/20 bg-brand/[0.06] p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink">
+                    <MapPin className="h-4 w-4 text-brand" />
+                    نقطة استلام حي الشهباء
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-gold/50 bg-gold-soft px-2.5 py-0.5 text-xs font-bold text-ink">
+                    <ShieldCheck className="h-3 w-3 text-gold" />
+                    مورّد موثّق قانونياً
+                  </span>
+                </div>
 
-            <div className="flex items-start gap-4 pt-6 lg:ps-8 lg:pt-0">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold">
-                <TicketCheck className="h-5 w-5" />
-              </span>
-              <div>
-                <h2 className="text-base font-bold text-ink">
-                  توصيل واحد لنقطة الحي بكود استلام
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-                  عند اكتمال العدد يُقفل السعر على أقل شريحة، ويصل الطلب لنقطة
-                  معتمدة بالحي ليُسلَّم عبر مطابقة كود{" "}
-                  <code className="tabular-nums font-mono text-xs text-ink">
+                <div className="rounded-xl border-2 border-dashed border-brand/40 bg-surface px-4 py-3 text-center">
+                  <span className="text-xs text-ink-muted">
+                    كود الاستلام الموحّد
+                  </span>
+                  <p
+                    dir="ltr"
+                    className="mt-1 font-mono tabular-nums text-2xl font-extrabold tracking-wider text-brand"
+                  >
                     JW-XXXX
-                  </code>
-                  .
-                </p>
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between text-xs font-semibold text-ink-muted">
+                  <span>بطارية شمسية 200Ah</span>
+                  <span className="tabular-nums text-brand font-bold">
+                    $70 · سعر الجملة
+                  </span>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Active Neighborhood Pools Explorer */}
+      {/* Section 3 — Active Neighborhood Pools (`id="active-pools"`) */}
       <section
-        id="pools"
-        className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"
+        id="active-pools"
+        className="mx-auto max-w-7xl px-4 py-10 pb-20 sm:px-6 lg:px-8 lg:py-14"
       >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="text-2xl font-bold text-ink sm:text-3xl">
-              جمعيات الأحياء المفتوحة الآن
+              حملات الأحياء المفتوحة
             </h2>
             <p className="mt-1.5 text-sm text-ink-muted sm:text-base">
-              اختر مدينتك وحيك لترى الجمعيات النشطة القريبة من الاكتمال.
+              اختر مدينتك وحيك للانضمام لحملة جيرانك.
             </p>
           </div>
           <Link
@@ -370,12 +383,12 @@ export function HomeShowcase() {
             className="pressable inline-flex items-center gap-1.5 self-start rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-brand hover:border-brand/50"
           >
             <ShieldCheck className="h-4 w-4" />
-            تصفح قائمة المورّدين الموثّقين
+            المورّدون الموثّقون
           </Link>
         </div>
 
-        {/* URL-Synced Filter Bar */}
-        <div className="mt-6 space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+        {/* Single-row compact URL-synced filter bar */}
+        <div className="mt-6 rounded-2xl border border-border bg-surface p-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div
               role="group"
@@ -402,6 +415,8 @@ export function HomeShowcase() {
               })}
             </div>
 
+            <div className="hidden lg:block h-6 w-px bg-border shrink-0" />
+
             <div
               role="group"
               aria-label="تصفية حسب الفئة"
@@ -417,7 +432,7 @@ export function HomeShowcase() {
                     onClick={() => replaceUrlParams({ category: cat })}
                     className={`pressable rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
                       active
-                        ? "border-accent bg-accent-soft text-accent"
+                        ? "border-accent bg-accent-soft text-ink"
                         : "border-border bg-canvas text-ink-muted hover:text-ink"
                     }`}
                   >
@@ -428,7 +443,7 @@ export function HomeShowcase() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center">
+          <div className="mt-3 flex flex-col gap-3 border-t border-border/80 pt-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <label htmlFor="neighborhood-filter" className="sr-only">
                 تصفية حسب الحي
@@ -488,14 +503,13 @@ export function HomeShowcase() {
           </div>
         </div>
 
-        {/* 4 Mandatory States: Loading Skeleton | Error + Retry | Empty | Success */}
+        {/* Clean 3-Column Pool Cards Grid with 4 States */}
         {loadState.status === "loading" && (
           <div
             aria-busy="true"
             aria-label="جاري تحميل جمعيات الأحياء"
-            className="mt-8 grid gap-6 md:grid-cols-2"
+            className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
           >
-            <PoolCardSkeleton />
             <PoolCardSkeleton />
             <PoolCardSkeleton />
             <PoolCardSkeleton />
@@ -505,7 +519,7 @@ export function HomeShowcase() {
         {loadState.status === "error" && (
           <div
             role="alert"
-            className="mt-8 rounded-2xl border border-danger/30 bg-surface p-10 text-center"
+            className="mt-6 rounded-2xl border border-danger/30 bg-surface p-10 text-center"
           >
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-danger">
               <AlertCircle className="h-6 w-6" />
@@ -520,7 +534,7 @@ export function HomeShowcase() {
               <button
                 type="button"
                 onClick={() => setRetryNonce((prev) => prev + 1)}
-                className="pressable inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-canvas hover:bg-brand-hover"
+                className="pressable inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-surface hover:bg-brand-hover"
               >
                 <RotateCcw className="h-4 w-4" />
                 إعادة المحاولة
@@ -530,17 +544,13 @@ export function HomeShowcase() {
         )}
 
         {loadState.status === "success" && loadState.pools.length === 0 && (
-          <div className="mt-8 rounded-2xl border border-border bg-surface p-10 text-center sm:p-12">
+          <div className="mt-6 rounded-2xl border border-border bg-surface p-10 text-center sm:p-12">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-subtle text-ink-muted">
               <SearchX className="h-6 w-6" />
             </div>
             <h3 className="mt-4 text-lg font-bold text-ink">
-              لا توجد جمعية مفتوحة تطابق هذا البحث في الحي حالياً
+              لا توجد جمعية مفتوحة تطابق هذا البحث في الحي حالياً.
             </h3>
-            <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-ink-muted">
-              يمكنك إعادة ضبط الفلاتر لعرض جميع الحملات النشطة، أو أن تكون أول
-              جار يفتح جمعية لحيك باختيار عرض من أحد المورّدين الموثّقين.
-            </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               {hasActiveFilters && (
                 <button
@@ -554,7 +564,7 @@ export function HomeShowcase() {
               )}
               <Link
                 href="/create"
-                className="pressable inline-flex items-center gap-1.5 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-canvas hover:bg-brand-hover"
+                className="pressable inline-flex items-center gap-1.5 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-surface hover:bg-brand-hover"
               >
                 افتح جمعية لحيك الآن
                 <ArrowLeft className="h-4 w-4" />
@@ -564,24 +574,11 @@ export function HomeShowcase() {
         )}
 
         {loadState.status === "success" && loadState.pools.length > 0 && (
-          <>
-            <div className="mt-6 flex items-center justify-between text-xs font-medium text-ink-muted sm:text-sm">
-              <span className="tabular-nums">
-                عرض {loadState.pools.length} جمعية نشطة
-              </span>
-              {urlCity !== "الكل" && (
-                <span>
-                  المدينة المختارة:{" "}
-                  <strong className="text-ink">{urlCity}</strong>
-                </span>
-              )}
-            </div>
-            <div className="mt-4 grid gap-6 md:grid-cols-2">
-              {loadState.pools.map((pool) => (
-                <PoolCard key={pool.id} pool={pool} />
-              ))}
-            </div>
-          </>
+          <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {loadState.pools.map((pool) => (
+              <PoolCard key={pool.id} pool={pool} />
+            ))}
+          </div>
         )}
       </section>
     </div>

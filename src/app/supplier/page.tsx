@@ -12,10 +12,10 @@ export const metadata: Metadata = { title: "لوحة المورّد" };
 export const dynamic = "force-dynamic";
 
 const STATUS_BADGE = {
-  PENDING: { label: "قيد المراجعة", cls: "bg-gold-soft text-gold" },
-  APPROVED: { label: "موثّق", cls: "bg-surface-subtle text-success" },
-  REJECTED: { label: "مرفوض", cls: "bg-accent-soft text-danger" },
-  SUSPENDED: { label: "مجمّد", cls: "bg-accent-soft text-danger" },
+  PENDING: { label: "قيد المراجعة", cls: "border border-gold/50 bg-gold-soft text-ink" },
+  APPROVED: { label: "موثّق", cls: "bg-success text-surface" },
+  REJECTED: { label: "مرفوض", cls: "bg-danger text-surface" },
+  SUSPENDED: { label: "مجمّد", cls: "bg-danger text-surface" },
 } as const;
 
 export default async function SupplierPage({

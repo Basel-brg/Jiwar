@@ -155,17 +155,17 @@ export function centsToDollars(cents: number): string {
 }
 
 const POOL_STATUS_TONE: Record<PoolStatusValue, string> = {
-  OPEN: "bg-accent-soft text-accent",
-  LOCKED: "bg-gold-soft text-gold",
+  OPEN: "border border-accent/50 bg-accent-soft text-ink",
+  LOCKED: "border border-gold/50 bg-gold-soft text-ink",
   SHIPPING: "bg-surface-subtle text-brand",
-  DELIVERED: "bg-brand text-canvas",
+  DELIVERED: "bg-success text-surface",
 };
 
 const SUPPLIER_STATUS_TONE: Record<SupplierStatusValue, string> = {
-  PENDING: "bg-gold-soft text-gold",
-  APPROVED: "bg-surface-subtle text-success",
-  REJECTED: "bg-accent-soft text-danger",
-  SUSPENDED: "bg-surface-subtle text-danger",
+  PENDING: "border border-gold/50 bg-gold-soft text-ink",
+  APPROVED: "bg-success text-surface",
+  REJECTED: "bg-danger text-surface",
+  SUSPENDED: "bg-danger/10 text-danger",
 };
 
 export function PoolStatusBadge({ status }: { status: PoolStatusValue }) {

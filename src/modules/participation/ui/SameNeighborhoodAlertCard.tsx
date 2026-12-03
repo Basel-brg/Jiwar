@@ -138,7 +138,7 @@ export function SameNeighborhoodAlertCard({
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Link
             href={`/pools/${existingPool.slug}`}
-            className="pressable inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-canvas hover:bg-accent/90"
+            className="pressable inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-surface hover:bg-brand-hover"
           >
             انضم إلى جمعية حيك الآن
             <ArrowLeft className="h-4 w-4" />

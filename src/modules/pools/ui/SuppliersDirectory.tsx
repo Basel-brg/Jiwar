@@ -236,7 +236,7 @@ export function SuppliersDirectory() {
                     onClick={() => setSelectedCategory(category)}
                     className={`pressable rounded-full border px-3.5 py-1.5 text-xs font-semibold sm:text-sm ${
                       active
-                        ? "border-accent bg-accent-soft text-accent"
+                        ? "border-accent bg-accent-soft text-ink"
                         : "border-border bg-canvas text-ink-muted hover:text-ink"
                     }`}
                   >
@@ -364,8 +364,8 @@ export function SuppliersDirectory() {
                     >
                       {supplier.companyName}
                     </h2>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold-soft px-3 py-1 text-xs font-bold text-gold">
-                      <ShieldCheck className="h-4 w-4 text-brand" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold-soft px-3 py-1 text-xs font-bold text-ink">
+                      <ShieldCheck className="h-4 w-4 text-gold" />
                       مورّد موثّق قانونياً
                     </span>
                   </div>
@@ -430,8 +430,8 @@ export function SuppliersDirectory() {
                             {CATEGORY_LABELS[service.category]}
                           </span>
                           {maxDiscount > 0 && (
-                            <span className="tabular-nums rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-canvas">
-                              توفير حتى {maxDiscount}%
+                            <span className="tabular-nums rounded-full border border-accent/50 bg-accent-soft px-2.5 py-1 text-xs font-bold text-ink">
+                              وفّر {maxDiscount}%
                             </span>
                           )}
                         </div>

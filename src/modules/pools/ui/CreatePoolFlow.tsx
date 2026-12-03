@@ -817,8 +817,8 @@ export function CreatePoolFlow() {
                 <span className="rounded-full bg-surface/95 px-3 py-1 text-xs font-semibold text-ink">
                   {CATEGORY_LABELS[selectedService.category]}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold-soft px-3 py-1 text-xs font-bold text-gold">
-                  <ShieldCheck className="h-3.5 w-3.5 text-brand" />
+                <span className="inline-flex items-center gap-1 rounded-full border border-gold/50 bg-gold-soft px-3 py-1 text-xs font-bold text-ink">
+                  <ShieldCheck className="h-3.5 w-3.5 text-gold" />
                   عرض مورّد موثّق
                 </span>
               </div>
