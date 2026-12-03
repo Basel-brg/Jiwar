@@ -38,22 +38,6 @@ import {
   formatArabicTimestamp,
 } from "@/modules/participation/ui/PoolStatusTimeline";
 
-interface QuickSampleCode {
-  code: string;
-  label: string;
-}
-
-const QUICK_SAMPLE_CODES: readonly QuickSampleCode[] = [
-  {
-    code: "JW-4829",
-    label: "حلب · الشهباء (بطارية شمسية)",
-  },
-  {
-    code: "JW-7310",
-    label: "دمشق · المزة (مازوت تدفئة)",
-  },
-];
-
 export function TrackBookingSkeleton() {
   return (
     <div
@@ -156,7 +140,7 @@ export function TrackBookingView() {
       setInputCode(trimmedParam.toUpperCase());
       setValidationError(
         parsed.error.issues[0]?.message ??
-          "يرجى إدخال كود استلام صحيح بصيغة JW-XXXX (مثال: JW-4829)"
+          "يرجى إدخال كود استلام صحيح بصيغة JW-XXXX"
       );
       setActiveCode(null);
       setTracking(null);
@@ -217,18 +201,8 @@ export function TrackBookingView() {
     if (!parsed.success) {
       setValidationError(
         parsed.error.issues[0]?.message ??
-          "يرجى إدخال كود استلام صحيح بصيغة JW-XXXX (مثال: JW-4829)"
+          "يرجى إدخال كود استلام صحيح بصيغة JW-XXXX"
       );
-      return;
-    }
-    setValidationError(null);
-    setInputCode(parsed.data.code);
-    navigateToCode(parsed.data.code);
-  }
-
-  function handleQuickSample(sampleCode: string) {
-    const parsed = PickupCodeQuerySchema.safeParse({ code: sampleCode });
-    if (!parsed.success) {
       return;
     }
     setValidationError(null);
@@ -269,8 +243,6 @@ export function TrackBookingView() {
       // Clipboard write unavailable or denied
     }
   }
-
-  const showQuickSamples = inputCode.trim().length === 0;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
@@ -318,7 +290,7 @@ export function TrackBookingView() {
                   setValidationError(null);
                 }
               }}
-              placeholder="JW-4829"
+              placeholder="JW-XXXX"
               aria-invalid={validationError !== null}
               aria-describedby={
                 validationError !== null ? "pickup-code-error" : undefined
@@ -360,31 +332,6 @@ export function TrackBookingView() {
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{validationError}</span>
           </p>
-        )}
-
-        {/* Quick-Try Sample Codes when input is empty */}
-        {showQuickSamples && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/80 pt-4">
-            <span className="text-xs font-medium text-ink-muted">
-              تجربة سريعة بنقرة واحدة:
-            </span>
-            {QUICK_SAMPLE_CODES.map((sample) => (
-              <button
-                key={sample.code}
-                type="button"
-                onClick={() => handleQuickSample(sample.code)}
-                className="pressable inline-flex items-center gap-2 rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 text-xs font-medium text-ink hover:border-brand/50 hover:bg-canvas"
-              >
-                <span
-                  dir="ltr"
-                  className="tabular-nums font-mono font-bold text-brand"
-                >
-                  {sample.code}
-                </span>
-                <span className="text-ink-muted">{sample.label}</span>
-              </button>
-            ))}
-          </div>
         )}
       </section>
 

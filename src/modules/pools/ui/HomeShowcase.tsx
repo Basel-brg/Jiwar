@@ -341,7 +341,7 @@ export function HomeShowcase() {
                   عند اكتمال العدد يُقفل السعر على أقل شريحة، ويصل الطلب لنقطة
                   معتمدة بالحي ليُسلَّم عبر مطابقة كود{" "}
                   <code className="tabular-nums font-mono text-xs text-ink">
-                    JW-4829
+                    JW-XXXX
                   </code>
                   .
                 </p>
