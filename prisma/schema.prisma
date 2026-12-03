@@ -1,0 +1,190 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+enum UserRole {
+  SUPPLIER
+  ADMIN
+}
+
+enum SupplierVerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum LegalDocumentType {
+  COMMERCIAL_REGISTRY
+  OPERATING_LICENSE
+  TAX_ID
+}
+
+enum PoolCategory {
+  SOLAR
+  FUEL
+  GROCERIES
+  UNIVERSITY
+}
+
+enum PoolStatus {
+  OPEN
+  LOCKED
+  SHIPPING
+  DELIVERED
+}
+
+model AccountUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  role         UserRole
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  supplier     Supplier?
+}
+
+model Supplier {
+  id                 String                     @id @default(cuid())
+  userId             String                     @unique
+  user               AccountUser                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName        String
+  contactName        String
+  phone              String
+  citiesCovered      String[]
+  bio                String
+  verificationStatus SupplierVerificationStatus @default(PENDING)
+  rejectionReason    String?
+  verifiedAt         DateTime?
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+  documents          LegalDocument[]
+  services           SupplierService[]
+  pools              Pool[]
+
+  @@index([verificationStatus])
+}
+
+model LegalDocument {
+  id            String            @id @default(cuid())
+  supplierId    String
+  supplier      Supplier          @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  docType       LegalDocumentType
+  title         String
+  fileUrl       String
+  mimeType      String
+  fileSizeBytes Int
+  uploadedAt    DateTime          @default(now())
+
+  @@index([supplierId])
+}
+
+model SupplierService {
+  id             String             @id @default(cuid())
+  supplierId     String
+  supplier       Supplier           @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  title          String
+  description    String
+  category       PoolCategory
+  unitLabel      String
+  imageUrl       String
+  basePriceCents Int
+  maxUnits       Int
+  isActive       Boolean            @default(true)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  tiers          ServicePriceTier[]
+  pools          Pool[]
+
+  @@index([supplierId, isActive])
+  @@index([category, isActive])
+}
+
+model ServicePriceTier {
+  id         String          @id @default(cuid())
+  serviceId  String
+  service    SupplierService @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  minUnits   Int
+  priceCents Int
+
+  @@unique([serviceId, minUnits])
+  @@index([serviceId])
+}
+
+model Pool {
+  id                    String          @id @default(cuid())
+  slug                  String          @unique
+  serviceId             String
+  service               SupplierService @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  supplierId            String
+  supplier              Supplier        @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  title                 String
+  description           String
+  category              PoolCategory
+  unitLabel             String
+  city                  String
+  neighborhood          String
+  normalizedLocationKey String
+  pickupPoint           String
+  imageUrl              String
+  basePriceCents        Int
+  maxUnits              Int
+  claimedUnits          Int             @default(0)
+  status                PoolStatus      @default(OPEN)
+  expiresAt             DateTime
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  tiers                 PriceTier[]
+  participations        Participation[]
+  statusLogs            PoolStatusLog[]
+
+  @@index([normalizedLocationKey, status])
+  @@index([city, category, status])
+  @@index([supplierId, status])
+  @@index([serviceId, status])
+}
+
+model PriceTier {
+  id         String @id @default(cuid())
+  poolId     String
+  pool       Pool   @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  minUnits   Int
+  priceCents Int
+
+  @@unique([poolId, minUnits])
+  @@index([poolId])
+}
+
+model Participation {
+  id           String    @id @default(cuid())
+  poolId       String
+  pool         Pool      @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  neighborName String
+  phone        String
+  units        Int
+  pickupCode   String    @unique
+  isPickedUp   Boolean   @default(false)
+  pickedUpAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([poolId, createdAt])
+}
+
+model PoolStatusLog {
+  id         String      @id @default(cuid())
+  poolId     String
+  pool       Pool        @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  fromStatus PoolStatus?
+  toStatus   PoolStatus
+  note       String
+  actorRole  String      @default("SYSTEM")
+  createdAt  DateTime    @default(now())
+
+  @@index([poolId, createdAt])
+}
