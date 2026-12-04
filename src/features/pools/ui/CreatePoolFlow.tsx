@@ -33,9 +33,11 @@ import {
 } from "@/features/pools/ui/pools-client";
 import {
   fetchVerifiedSuppliers,
-  type VerifiedSupplierServiceView,
-  type VerifiedSupplierView,
-} from "@/modules/pools/ui/public-api";
+} from "@/features/suppliers/ui/suppliers-client";
+import type {
+  VerifiedSupplierServiceView,
+  VerifiedSupplierView,
+} from "@/features/suppliers/schemas";
 import type { PoolSummaryCardContract } from "@/types/contracts";
 
 interface FieldErrors {

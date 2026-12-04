@@ -19,8 +19,8 @@ import {
   updateProfileSchema,
   type AccountOverview,
 } from "@/modules/account/schemas";
-import { STATUS_LABELS } from "@/modules/pools/ui/public-api";
-import { ToastView, useToast } from "@/modules/supplier/portal/ui/Toast";
+import { ToastView, useToast } from "@/components/ui";
+import { STATUS_LABELS } from "@/features/pools/schemas";
 import { useSignOut } from "@/modules/account/ui/useSignOut";
 import type { PoolStatus } from "@/types/contracts";
 

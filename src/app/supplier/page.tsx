@@ -3,10 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { LogoutButton } from "@/modules/supplier/ui/LogoutButton";
-import { getSupplierProfile } from "@/modules/supplier/portal/server/queries";
-import { StatusPanel } from "@/modules/supplier/portal/ui/StatusPanel";
-import { ServicesTab } from "@/modules/supplier/portal/ui/ServicesTab";
-import { PoolsTab } from "@/modules/supplier/portal/ui/PoolsTab";
+import { getSupplierProfile } from "@/features/suppliers/server/service";
+import { StatusPanel } from "@/features/suppliers/ui/portal/StatusPanel";
+import { ServicesTab } from "@/features/suppliers/ui/portal/ServicesTab";
+import { PoolsTab } from "@/features/suppliers/ui/portal/PoolsTab";
 
 export const metadata: Metadata = { title: "لوحة المورّد" };
 export const dynamic = "force-dynamic";
