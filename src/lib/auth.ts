@@ -3,11 +3,13 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import argon2 from "argon2";
 import { z } from "zod";
+import { getServerEnv } from "@/lib/env";
+import { ApiError } from "@/lib/http";
 import { prisma } from "@/lib/prisma";
 import type { SupplierVerificationStatus } from "@/types/contracts";
 
 /**
- * Jiwar session auth (Person 3).
+ * Jiwar session auth.
  * - Passwords: Argon2id.
  * - Session: stateless HMAC-SHA256 signed token in an HttpOnly + SameSite=Lax cookie.
  *   The payload carries ONLY the user id + expiry. Role / supplier status are always
@@ -17,16 +19,8 @@ import type { SupplierVerificationStatus } from "@/types/contracts";
 export const SESSION_COOKIE = "jiwar_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
-const authEnvSchema = z.object({
-  AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be >= 32 chars"),
-});
-
 function getSecret(): string {
-  const parsed = authEnvSchema.safeParse({ AUTH_SECRET: process.env.AUTH_SECRET });
-  if (!parsed.success) {
-    throw new Error("AUTH_SECRET is missing or shorter than 32 characters");
-  }
-  return parsed.data.AUTH_SECRET;
+  return getServerEnv().AUTH_SECRET;
 }
 
 // ---------- Passwords ----------
@@ -83,7 +77,7 @@ export async function setSessionCookie(userId: string): Promise<void> {
   const store = await cookies();
   store.set(SESSION_COOKIE, createSessionToken(userId), {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: getServerEnv().NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
@@ -179,9 +173,15 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   };
 }
 
-export class AuthError extends Error {
-  constructor(public readonly status: 401 | 403, message: string) {
-    super(message);
+const AUTH_MESSAGES: Record<string, string> = {
+  UNAUTHENTICATED: "يجب تسجيل الدخول للمتابعة",
+  FORBIDDEN_ROLE: "لا تملك صلاحية لهذا الإجراء",
+  SUPPLIER_NOT_APPROVED: "حسابك غير موثّق بعد",
+};
+
+export class AuthError extends ApiError {
+  constructor(status: 401 | 403, code: string, message?: string) {
+    super(status, code, message ?? AUTH_MESSAGES[code] ?? "غير مصرح");
   }
 }
 
@@ -220,7 +220,7 @@ export async function requireAuth(opts: RequireOptions): Promise<SessionUser> {
 /** Converts AuthError into a JSON Response; returns null for any other error. */
 export function authErrorResponse(error: unknown): Response | null {
   if (error instanceof AuthError) {
-    return Response.json({ error: error.message }, { status: error.status });
+    return Response.json({ error: error.code }, { status: error.status });
   }
   return null;
 }
