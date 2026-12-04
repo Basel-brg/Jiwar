@@ -1,18 +1,20 @@
 import { formatUsdFromCents } from "@/lib/pricing";
 import type { OverviewData, PoolStatusValue } from "@/features/admin/types";
 
-const STATUS_ORDER: readonly PoolStatusValue[] = ["OPEN", "LOCKED", "SHIPPING", "DELIVERED"];
+const STATUS_ORDER: readonly PoolStatusValue[] = ["OPEN", "LOCKED", "SHIPPING", "DELIVERED", "EXPIRED"];
 const STATUS_LABEL: Record<PoolStatusValue, string> = {
   OPEN: "مفتوحة",
   LOCKED: "مقفلة",
   SHIPPING: "قيد الشحن",
   DELIVERED: "مُسلَّمة",
+  EXPIRED: "منتهية",
 };
 const STATUS_BAR: Record<PoolStatusValue, string> = {
   OPEN: "bg-accent",
   LOCKED: "bg-gold",
   SHIPPING: "bg-brand-hover",
   DELIVERED: "bg-brand",
+  EXPIRED: "bg-ink-muted",
 };
 
 function Row({ label, value, note }: { label: string; value: string; note?: string }) {

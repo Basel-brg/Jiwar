@@ -1,6 +1,7 @@
 import "server-only";
 import type { NextResponse } from "next/server";
 import { requireAuth, setSessionCookie } from "@/features/auth/server/session";
+import { enforceRateLimit, MINUTE } from "@/lib/rate-limit";
 import {
   handleRouteError,
   jsonOk,
@@ -43,6 +44,7 @@ export async function handleListPublicSuppliers(req: Request): Promise<NextRespo
 
 export async function handleRegisterSupplier(req: Request): Promise<NextResponse> {
   try {
+    enforceRateLimit(req, { bucket: "suppliers.register.ip", limit: 5, windowMs: 60 * MINUTE });
     const data = await parseBody(req, registerSupplierSchema, 422);
     const result = await registerSupplier(data);
     await setSessionCookie(result.userId);
@@ -145,6 +147,12 @@ export async function handleAdvancePoolStatus(
 export async function handleConfirmPickup(req: Request): Promise<NextResponse> {
   try {
     const session = await requireAuth({ role: "SUPPLIER", approvedOnly: true });
+    enforceRateLimit(req, {
+      bucket: "supplier.pickups.confirm",
+      limit: 30,
+      windowMs: 10 * MINUTE,
+      extraKey: session.userId,
+    });
     const { pickupCode } = await parseBody(req, pickupConfirmSchema, 422);
     const participation = await confirmSupplierPickup(session.supplierId, pickupCode);
     return jsonOk({ participation });

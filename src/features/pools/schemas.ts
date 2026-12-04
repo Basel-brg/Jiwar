@@ -22,6 +22,7 @@ export const STATUS_LABELS: Readonly<Record<PoolStatus, string>> = {
   LOCKED: "اكتمل العدد وقُفل السعر",
   SHIPPING: "قيد التوصيل للحي",
   DELIVERED: "تم التسليم في نقطة الحي",
+  EXPIRED: "انتهت المهلة دون اكتمال العدد",
 };
 
 export const SYRIAN_CITIES: readonly string[] = [
@@ -49,6 +50,7 @@ export const PoolStatusSchema = z.enum([
   "LOCKED",
   "SHIPPING",
   "DELIVERED",
+  "EXPIRED",
 ]);
 
 export const HomeFilterQuerySchema = z

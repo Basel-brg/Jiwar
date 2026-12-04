@@ -3,7 +3,8 @@ import type { SessionUser } from "@/features/auth/server/session";
 import { ApiError, isPrismaCode } from "@/lib/http";
 import { generatePickupCode, maskPhone } from "@/lib/pickup-code";
 import { calculatePoolPricing } from "@/lib/pricing";
-import { getPoolDetailBySlug } from "@/features/pools/server/service";
+import { effectivePoolStatus } from "@/lib/pool-status";
+import { expireStalePools, getPoolDetailBySlug } from "@/features/pools/server/service";
 import type { JoinPoolResultContract } from "@/types/contracts";
 import type { MyOrdersPayload } from "../schemas";
 import {
@@ -39,14 +40,26 @@ export async function joinPool(
 ): Promise<JoinPoolResultContract> {
   let participation: CreatedParticipation;
 
+  await expireStalePools();
+
   try {
     participation = await runJoinPoolTransaction(async (tx) => {
       const pool = await findPoolForJoin(tx, slug);
       if (pool === null) {
         throw new ApiError(404, "POOL_NOT_FOUND", "هذه الجمعية غير موجودة");
       }
+      if (pool.status === "EXPIRED") {
+        throw new ApiError(409, "POOL_EXPIRED", "انتهت مهلة الانضمام لهذه الجمعية");
+      }
       if (pool.status !== "OPEN") {
         throw new ApiError(409, "POOL_CLOSED", "أُغلق باب الانضمام لهذه الجمعية");
+      }
+      if (pool.supplier.verificationStatus !== "APPROVED") {
+        throw new ApiError(
+          409,
+          "SUPPLIER_NOT_APPROVED",
+          "مورّد هذه الجمعية غير معتمد حالياً، لا يمكن الانضمام إليها"
+        );
       }
       if (pool.expiresAt.getTime() <= Date.now()) {
         throw new ApiError(409, "POOL_EXPIRED", "انتهت مهلة الانضمام لهذه الجمعية");
@@ -164,7 +177,7 @@ export async function getMyOrders(session: SessionUser): Promise<MyOrdersPayload
           imageUrl: item.pool.imageUrl,
           maxUnits: item.pool.maxUnits,
           claimedUnits: item.pool.claimedUnits,
-          status: item.pool.status,
+          status: effectivePoolStatus(item.pool.status, item.pool.expiresAt),
           expiresAt: item.pool.expiresAt.toISOString(),
           supplierName: item.pool.supplier.companyName,
           statusLogs: item.pool.statusLogs.map((log) => ({
@@ -196,7 +209,7 @@ export async function getMyOrders(session: SessionUser): Promise<MyOrdersPayload
         imageUrl: pool.imageUrl,
         maxUnits: pool.maxUnits,
         claimedUnits: pool.claimedUnits,
-        status: pool.status,
+        status: effectivePoolStatus(pool.status, pool.expiresAt),
         expiresAt: pool.expiresAt.toISOString(),
         createdAt: pool.createdAt.toISOString(),
         supplierName: pool.supplier.companyName,

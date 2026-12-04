@@ -3,6 +3,7 @@ import { ApiError } from "@/lib/http";
 import { isValidPickupCode, maskPhone, normalizePickupCode } from "@/lib/pickup-code";
 import { calculatePoolPricing } from "@/lib/pricing";
 import type { TrackLookupContract } from "@/types/contracts";
+import { effectivePoolStatus } from "@/lib/pool-status";
 import { findParticipationByPickupCode } from "./repository";
 
 export async function lookupTrackByPickupCode(
@@ -20,7 +21,7 @@ export async function lookupTrackByPickupCode(
     throw new ApiError(
       400,
       "INVALID_PICKUP_CODE",
-      "رمز الاستلام غير صالح، الصيغة الصحيحة JW-1234"
+      "رمز الاستلام غير صالح، الصيغة الصحيحة JW-K7M2X9QA"
     );
   }
 
@@ -60,7 +61,7 @@ export async function lookupTrackByPickupCode(
       pickupPoint: pool.pickupPoint,
       supplierName: pool.supplier.companyName,
       supplierVerified: pool.supplier.verificationStatus === "APPROVED",
-      status: pool.status,
+      status: effectivePoolStatus(pool.status, pool.expiresAt),
       claimedUnits: pool.claimedUnits,
       maxUnits: pool.maxUnits,
       basePriceCents: pool.basePriceCents,

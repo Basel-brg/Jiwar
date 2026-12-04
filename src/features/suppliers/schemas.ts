@@ -1,4 +1,6 @@
+import { pickupCodeSchema } from "@/lib/pickup-code-format";
 import { z } from "zod";
+import { base64MatchesMime } from "@/lib/file-signature";
 import {
   PoolCategorySchema,
   PoolStatusSchema,
@@ -84,6 +86,11 @@ export const legalDocumentInputSchema = z
     }
     if (base64DecodedBytes(parsed.base64) > MAX_DOC_BYTES) {
       ctx.addIssue({ code: "custom", path: ["fileDataUrl"], message: "حجم الملف يتجاوز 2 ميغابايت" });
+      return;
+    }
+    // Declared MIME must match the real file signature (blocks renamed/forged uploads).
+    if (!base64MatchesMime(parsed.base64, doc.mimeType)) {
+      ctx.addIssue({ code: "custom", path: ["fileDataUrl"], message: "محتوى الملف لا يطابق نوعه المعلن (PDF أو JPG أو PNG حقيقي فقط)" });
     }
   });
 
@@ -189,7 +196,7 @@ export interface VerifiedSupplierView {
 // ============================================================================
 
 export const CATEGORY_VALUES = ["SOLAR", "FUEL", "GROCERIES", "UNIVERSITY"] as const;
-export const POOL_STATUS_VALUES = ["OPEN", "LOCKED", "SHIPPING", "DELIVERED"] as const;
+export const POOL_STATUS_VALUES = ["OPEN", "LOCKED", "SHIPPING", "DELIVERED", "EXPIRED"] as const;
 
 export const PORTAL_CATEGORY_LABELS: Record<(typeof CATEGORY_VALUES)[number], string> = {
   SOLAR: "طاقة شمسية",
@@ -203,6 +210,7 @@ export const PORTAL_POOL_STATUS_LABELS: Record<(typeof POOL_STATUS_VALUES)[numbe
   LOCKED: "مكتملة وبانتظار الشحن",
   SHIPPING: "قيد الشحن",
   DELIVERED: "تم التسليم",
+  EXPIRED: "منتهية دون اكتمال",
 };
 
 export const MAX_TIERS = 6;
@@ -295,11 +303,7 @@ export const poolStatusSchema = z
 
 export const pickupConfirmSchema = z
   .object({
-    pickupCode: z
-      .string()
-      .trim()
-      .transform((v) => v.toUpperCase())
-      .pipe(z.string().regex(/^JW-[A-Z0-9]{4,6}$/, "صيغة الكود غير صحيحة (JW-XXXX)")),
+    pickupCode: pickupCodeSchema,
   })
   .strict();
 

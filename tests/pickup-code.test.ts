@@ -8,10 +8,10 @@ import {
 } from "@/lib/pickup-code";
 
 describe("generatePickupCode", () => {
-  it("always matches JW-NNNN over 200 iterations", () => {
+  it("always matches JW-XXXXXXXX (unambiguous alphabet) over 200 iterations", () => {
     for (let i = 0; i < 200; i += 1) {
       const code = generatePickupCode();
-      expect(code).toMatch(/^JW-\d{4}$/);
+      expect(code).toMatch(/^JW-[23456789ABCDEFGHJKMNPQRSTVWXYZ]{8}$/);
       expect(isValidPickupCode(code)).toBe(true);
     }
   });

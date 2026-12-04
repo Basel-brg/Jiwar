@@ -45,6 +45,7 @@ export default async function PoolDetailPage({ params }: PoolPageProps) {
       slug={slug}
       viewer={{
         isAuthenticated: session !== null,
+        role: session?.role ?? null,
         displayName: session?.displayName ?? null,
         phone: session?.phone ?? null,
       }}

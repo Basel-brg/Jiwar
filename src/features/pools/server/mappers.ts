@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { calculatePoolPricing } from "@/lib/pricing";
+import { effectivePoolStatus } from "@/lib/pool-status";
 import { abbreviateNeighborName } from "@/lib/pickup-code";
 import type {
   PoolDetailContract,
@@ -97,7 +98,7 @@ export function toPoolSummary(row: PoolSummaryRow): PoolSummaryCardContract {
     basePriceCents: row.basePriceCents,
     maxUnits: row.maxUnits,
     claimedUnits: row.claimedUnits,
-    status: row.status,
+    status: effectivePoolStatus(row.status, row.expiresAt),
     expiresAt: row.expiresAt.toISOString(),
     tiers,
     pricing: calculatePoolPricing(row.basePriceCents, tiers, row.claimedUnits),

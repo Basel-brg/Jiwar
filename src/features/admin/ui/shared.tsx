@@ -35,6 +35,7 @@ export const POOL_STATUS_LABELS: Record<PoolStatusValue, string> = {
   LOCKED: "مقفلة",
   SHIPPING: "قيد الشحن",
   DELIVERED: "مُسلَّمة",
+  EXPIRED: "منتهية",
 };
 
 export const CATEGORY_LABELS: Record<PoolCategoryValue, string> = {
@@ -81,6 +82,7 @@ const POOL_STATUS_VARIANT: Record<PoolStatusValue, "accent" | "gold" | "neutral"
   LOCKED: "gold",
   SHIPPING: "neutral",
   DELIVERED: "success",
+  EXPIRED: "neutral",
 };
 
 const SUPPLIER_STATUS_VARIANT: Record<

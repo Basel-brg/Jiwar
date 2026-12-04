@@ -1,6 +1,7 @@
 import "server-only";
 import type { NextResponse } from "next/server";
 import { requireAuth } from "@/features/auth/server/session";
+import { enforceRateLimit, MINUTE } from "@/lib/rate-limit";
 import {
   handleRouteError,
   jsonNoContent,
@@ -183,7 +184,13 @@ export async function handleListServices(req: Request): Promise<NextResponse> {
 
 export async function handleLookupPickup(req: Request): Promise<NextResponse> {
   try {
-    await requireAuth({ role: "ADMIN" });
+    const session = await requireAuth({ role: "ADMIN" });
+    enforceRateLimit(req, {
+      bucket: "admin.pickups.lookup",
+      limit: 60,
+      windowMs: 10 * MINUTE,
+      extraKey: session.userId,
+    });
     const q = parseQuery(req, pickupLookupQuerySchema, 400);
     const result = await lookupPickup(q.code);
     return jsonOk(result);
@@ -194,7 +201,13 @@ export async function handleLookupPickup(req: Request): Promise<NextResponse> {
 
 export async function handleConfirmPickup(req: Request): Promise<NextResponse> {
   try {
-    await requireAuth({ role: "ADMIN" });
+    const session = await requireAuth({ role: "ADMIN" });
+    enforceRateLimit(req, {
+      bucket: "admin.pickups.confirm",
+      limit: 60,
+      windowMs: 10 * MINUTE,
+      extraKey: session.userId,
+    });
     const body = await parseBody(req, confirmPickupBodySchema, 400);
     const result = await confirmPickup(body.pickupCode);
     return jsonOk(result);

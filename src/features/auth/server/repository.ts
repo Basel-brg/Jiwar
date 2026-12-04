@@ -10,6 +10,7 @@ export async function findSessionAccountUserById(userId: string) {
       displayName: true,
       phone: true,
       role: true,
+      sessionVersion: true,
       supplier: {
         select: { id: true, verificationStatus: true, contactName: true, phone: true },
       },
@@ -99,5 +100,21 @@ export async function findSupplierCompanyName(supplierId: string) {
   return prisma.supplier.findUnique({
     where: { id: supplierId },
     select: { companyName: true },
+  });
+}
+
+export async function findSessionVersionByUserId(userId: string) {
+  return prisma.accountUser.findUnique({
+    where: { id: userId },
+    select: { sessionVersion: true },
+  });
+}
+
+/** Invalidates every previously issued session token for the user. */
+export async function incrementSessionVersion(userId: string): Promise<void> {
+  await prisma.accountUser.update({
+    where: { id: userId },
+    data: { sessionVersion: { increment: 1 } },
+    select: { id: true },
   });
 }

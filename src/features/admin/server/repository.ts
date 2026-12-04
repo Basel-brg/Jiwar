@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { poolStatusWhere } from "@/lib/pool-status";
 import type { PoolStatusValue, SupplierStatusValue } from "../types";
 
 export const adminTierSelect = { id: true, minUnits: true, priceCents: true } as const;
@@ -18,6 +19,7 @@ export async function fetchOverviewMetrics() {
     prisma.pool.findMany({
       select: {
         status: true,
+        expiresAt: true,
         basePriceCents: true,
         claimedUnits: true,
         tiers: { select: { id: true, minUnits: true, priceCents: true } },
@@ -123,7 +125,7 @@ export async function findAdminPools(filters: {
 }) {
   return prisma.pool.findMany({
     where: {
-      status: filters.status,
+      AND: filters.status === undefined ? undefined : [poolStatusWhere(filters.status)],
       city: filters.city,
       OR:
         filters.q === undefined
@@ -275,7 +277,12 @@ export async function updatePoolIfCapacityValidInTx(
 export async function findPoolTierBoundsInTx(tx: Prisma.TransactionClient, id: string) {
   return tx.pool.findUnique({
     where: { id },
-    select: { basePriceCents: true, maxUnits: true },
+    select: {
+      basePriceCents: true,
+      maxUnits: true,
+      claimedUnits: true,
+      tiers: { select: { minUnits: true, priceCents: true } },
+    },
   });
 }
 
@@ -293,7 +300,10 @@ export async function replacePoolTiersInTx(
 }
 
 export async function findPoolIdById(id: string) {
-  return prisma.pool.findUnique({ where: { id }, select: { id: true } });
+  return prisma.pool.findUnique({
+    where: { id },
+    select: { id: true, _count: { select: { participations: true } } },
+  });
 }
 
 export async function deletePoolById(id: string): Promise<void> {
@@ -301,7 +311,10 @@ export async function deletePoolById(id: string): Promise<void> {
 }
 
 export async function findPoolStatusInTx(tx: Prisma.TransactionClient, id: string) {
-  return tx.pool.findUnique({ where: { id }, select: { status: true } });
+  return tx.pool.findUnique({
+    where: { id },
+    select: { status: true, claimedUnits: true, maxUnits: true, expiresAt: true },
+  });
 }
 
 export async function setPoolStatusWithLogInTx(
@@ -310,12 +323,18 @@ export async function setPoolStatusWithLogInTx(
   fromStatus: PoolStatusValue,
   toStatus: PoolStatusValue,
   note: string
-): Promise<void> {
-  await tx.pool.update({ where: { id }, data: { status: toStatus }, select: { id: true } });
+): Promise<boolean> {
+  // Guarded on the previous status so a concurrent transition can never be silently overwritten.
+  const res = await tx.pool.updateMany({
+    where: { id, status: fromStatus },
+    data: { status: toStatus },
+  });
+  if (res.count === 0) return false;
   await tx.poolStatusLog.create({
     data: { poolId: id, fromStatus, toStatus, note, actorRole: "ADMIN" },
     select: { id: true },
   });
+  return true;
 }
 
 export async function findAdminPoolParticipants(poolId: string) {

@@ -11,7 +11,14 @@ export async function runJoinPoolTransaction<T>(
 export async function findPoolForJoin(tx: Prisma.TransactionClient, slug: string) {
   return tx.pool.findUnique({
     where: { slug },
-    select: { id: true, status: true, expiresAt: true, maxUnits: true, claimedUnits: true },
+    select: {
+      id: true,
+      status: true,
+      expiresAt: true,
+      maxUnits: true,
+      claimedUnits: true,
+      supplier: { select: { verificationStatus: true } },
+    },
   });
 }
 

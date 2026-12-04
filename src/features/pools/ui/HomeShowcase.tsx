@@ -65,7 +65,7 @@ const TIMELINE_STEPS: readonly { title: string; text: string }[] = [
   },
   {
     title: "استلم طلبك من نقطة الحي",
-    text: "تسليم موحّد من نقطة الحي بكود JW-XXXX الخاص بك.",
+    text: "تسليم موحّد من نقطة الحي بكود JW-XXXXXXXX الخاص بك.",
   },
 ];
 
@@ -315,7 +315,7 @@ export function HomeShowcase({ variant = "full" }: HomeShowcaseProps) {
                           dir="ltr"
                           className="mt-0.5 text-start font-mono text-base font-bold tabular-nums text-ink"
                         >
-                          JW-XXXX
+                          JW-XXXXXXXX
                         </p>
                       </div>
                       <ChevronDown

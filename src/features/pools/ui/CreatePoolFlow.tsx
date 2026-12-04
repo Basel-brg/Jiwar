@@ -761,7 +761,7 @@ export function CreatePoolFlow() {
             </div>
             <p className="text-xs text-ink-muted">
               يُسلّم المورّد الطلبية الموحّدة في هذه النقطة ويسلّم كل جار حصته
-              عبر كود الاستلام الخاص <code className="font-mono">JW-XXXX</code>.
+              عبر كود الاستلام الخاص <code className="font-mono">JW-XXXXXXXX</code>.
             </p>
             {fieldErrors.pickupPoint !== undefined && (
               <p className="text-xs font-semibold text-danger">

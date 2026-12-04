@@ -1,9 +1,12 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import type { z } from "zod";
+import { expireStalePools } from "@/features/pools/server/service";
 import { ApiError } from "@/lib/http";
 import { buildNormalizedLocationKey } from "@/lib/location";
 import { calculatePoolPricing } from "@/lib/pricing";
+import { effectivePoolStatus } from "@/lib/pool-status";
+import { evaluatePoolTransition } from "../pool-status-transitions";
 import { validateTiers, type TierInput, type createPoolBodySchema } from "../schemas";
 import type {
   OverviewData,
@@ -58,10 +61,11 @@ export async function getOverview(): Promise<OverviewData> {
     LOCKED: 0,
     SHIPPING: 0,
     DELIVERED: 0,
+    EXPIRED: 0,
   };
   let totalSavedCents = 0;
   for (const pool of pools) {
-    poolsByStatus[pool.status] += 1;
+    poolsByStatus[effectivePoolStatus(pool.status, pool.expiresAt)] += 1;
     totalSavedCents += calculatePoolPricing(pool.basePriceCents, pool.tiers, pool.claimedUnits)
       .totalNeighborhoodSavedCents;
   }
@@ -204,7 +208,7 @@ export async function listPools(filters: {
       city: r.city,
       neighborhood: r.neighborhood,
       supplierName: r.supplier.companyName,
-      status: r.status,
+      status: effectivePoolStatus(r.status, r.expiresAt),
       basePriceCents: r.basePriceCents,
       activePriceCents: calculatePoolPricing(r.basePriceCents, r.tiers, r.claimedUnits)
         .activePriceCents,
@@ -258,7 +262,7 @@ export async function getPoolDetail(id: string): Promise<PoolDetail> {
     basePriceCents: r.basePriceCents,
     maxUnits: r.maxUnits,
     claimedUnits: r.claimedUnits,
-    status: r.status,
+    status: effectivePoolStatus(r.status, r.expiresAt),
     expiresAt: r.expiresAt.toISOString(),
     supplierName: r.supplier.companyName,
     tiers: r.tiers.map((t) => ({ minUnits: t.minUnits, priceCents: t.priceCents })),
@@ -370,6 +374,14 @@ export interface UpdatePoolInput {
   expiresAt?: Date;
 }
 
+function pricingLockedError(): ApiError {
+  return new ApiError(
+    409,
+    "PRICING_LOCKED",
+    "لا يمكن تعديل السعر الأساسي أو الشرائح بعد انضمام جيران إلى الجمعية"
+  );
+}
+
 export async function updatePool(id: string, input: UpdatePoolInput): Promise<PoolDetail> {
   await runAdminTransaction(async (tx) => {
     const current = await findPoolForUpdateInTx(tx, id);
@@ -383,6 +395,13 @@ export async function updatePool(id: string, input: UpdatePoolInput): Promise<Po
         "MAX_BELOW_CLAIMED",
         "الحد الأقصى أقل من الوحدات المحجوزة فعلياً"
       );
+    }
+    if (
+      current.claimedUnits > 0 &&
+      input.basePriceCents !== undefined &&
+      input.basePriceCents !== current.basePriceCents
+    ) {
+      throw pricingLockedError();
     }
     const nextBase = input.basePriceCents ?? current.basePriceCents;
     const nextMax = input.maxUnits ?? current.maxUnits;
@@ -429,11 +448,24 @@ export async function updatePool(id: string, input: UpdatePoolInput): Promise<Po
   return getPoolDetail(id);
 }
 
+function sameTiers(a: readonly TierInput[], b: readonly TierInput[]): boolean {
+  if (a.length !== b.length) return false;
+  const sortedA = [...a].sort((x, y) => x.minUnits - y.minUnits);
+  const sortedB = [...b].sort((x, y) => x.minUnits - y.minUnits);
+  return sortedA.every((tier, i) => {
+    const other = sortedB[i];
+    return other !== undefined && tier.minUnits === other.minUnits && tier.priceCents === other.priceCents;
+  });
+}
+
 export async function replaceTiers(id: string, tiers: TierInput[]): Promise<void> {
   await runAdminTransaction(async (tx) => {
     const pool = await findPoolTierBoundsInTx(tx, id);
     if (pool === null) {
       throw new ApiError(404, "NOT_FOUND", "العنصر غير موجود أو حُذف");
+    }
+    if (pool.claimedUnits > 0 && !sameTiers(pool.tiers, tiers)) {
+      throw pricingLockedError();
     }
     if (validateTiers(tiers, pool.basePriceCents, pool.maxUnits) !== null) {
       throw new ApiError(
@@ -451,6 +483,13 @@ export async function deletePool(id: string): Promise<void> {
   if (existing === null) {
     throw new ApiError(404, "NOT_FOUND", "العنصر غير موجود أو حُذف");
   }
+  if (existing._count.participations > 0) {
+    throw new ApiError(
+      409,
+      "POOL_HAS_PARTICIPANTS",
+      "لا يمكن حذف جمعية فيها مشاركات جيران. ألغِ المشاركات أولاً أو غيّر حالتها إلى منتهية."
+    );
+  }
   await deletePoolById(id);
 }
 
@@ -459,15 +498,25 @@ export async function changePoolStatus(
   toStatus: PoolStatusValue,
   note: string
 ): Promise<void> {
+  // Persist any read-time expiry first so the transition graph sees the real stored status.
+  await expireStalePools();
   await runAdminTransaction(async (tx) => {
     const pool = await findPoolStatusInTx(tx, id);
     if (pool === null) {
       throw new ApiError(404, "NOT_FOUND", "العنصر غير موجود أو حُذف");
     }
-    if (pool.status === toStatus) {
-      throw new ApiError(409, "SAME_STATUS", "الجمعية في هذه الحالة أصلاً");
+    const verdict = evaluatePoolTransition(pool, toStatus);
+    if (!verdict.ok) {
+      throw new ApiError(409, verdict.code, verdict.message);
     }
-    await setPoolStatusWithLogInTx(tx, id, pool.status, toStatus, note);
+    const moved = await setPoolStatusWithLogInTx(tx, id, pool.status, toStatus, note);
+    if (!moved) {
+      throw new ApiError(
+        409,
+        "INVALID_TRANSITION",
+        "تغيّرت حالة الجمعية للتو، حدّث الصفحة وأعد المحاولة"
+      );
+    }
   });
 }
 

@@ -20,7 +20,7 @@ export const registerUserSchema = z
       .transform((v) => v.replace(/[\s-]+/g, ""))
       .pipe(z.string().regex(/^09\d{8}$/, "رقم الهاتف يجب أن يكون سورياً بصيغة 09XXXXXXXX")),
     password: z.string().min(8, "كلمة المرور يجب أن تكون 8 أحرف على الأقل").max(128),
-    redirect: z.string().trim().optional(),
+    redirect: z.string().trim().max(300).optional(),
   })
   .strict();
 
@@ -36,7 +36,7 @@ export const firebaseAuthSchema = z
       .transform((v) => v.replace(/[\s-]+/g, ""))
       .pipe(z.string().regex(/^09\d{8}$/, "رقم الهاتف يجب أن يكون سورياً بصيغة 09XXXXXXXX"))
       .optional(),
-    redirect: z.string().trim().optional(),
+    redirect: z.string().trim().max(300).optional(),
   })
   .strict();
 

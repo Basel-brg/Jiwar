@@ -14,6 +14,7 @@ import {
   TrendingDown,
   UserCheck,
 } from "lucide-react";
+import { NeighborOnlyNotice } from "@/components/ui";
 import { calculatePoolPricing, formatUsdFromCents } from "@/lib/pricing";
 import { STATUS_LABELS, type PoolDetailViewContract } from "@/features/pools/schemas";
 import {
@@ -25,6 +26,7 @@ import { submitJoinPool } from "@/features/participation/ui/participation-client
 interface JoinPoolPanelProps {
   pool: PoolDetailViewContract;
   isAuthenticated?: boolean;
+  viewerRole?: "USER" | "SUPPLIER" | "ADMIN" | null;
   defaultNeighborName?: string;
   defaultPhone?: string;
   onPreviewUnitsChange: (previewUnits: number) => void;
@@ -42,6 +44,7 @@ interface FieldErrors {
 export function JoinPoolPanel({
   pool,
   isAuthenticated = false,
+  viewerRole = null,
   defaultNeighborName = "",
   defaultPhone = "",
   onPreviewUnitsChange,
@@ -52,6 +55,7 @@ export function JoinPoolPanel({
   const remainingUnits = Math.max(0, pool.maxUnits - pool.claimedUnits);
   const maxSelectableUnits = Math.min(20, remainingUnits);
   const isJoinable = pool.status === "OPEN" && remainingUnits > 0;
+  const isNeighborViewer = viewerRole === null || viewerRole === "USER";
 
   const [neighborName, setNeighborName] = useState<string>(defaultNeighborName);
   const [phone, setPhone] = useState<string>(defaultPhone);
@@ -66,12 +70,23 @@ export function JoinPoolPanel({
       : 0;
 
   useEffect(() => {
-    if (!isJoinable || !isAuthenticated) {
+    if (!isJoinable || !isAuthenticated || !isNeighborViewer) {
       onPreviewUnitsChange(0);
       return;
     }
     onPreviewUnitsChange(clampedUnits);
-  }, [isJoinable, isAuthenticated, clampedUnits, onPreviewUnitsChange]);
+  }, [isJoinable, isAuthenticated, isNeighborViewer, clampedUnits, onPreviewUnitsChange]);
+
+  if (isJoinable && isAuthenticated && !isNeighborViewer) {
+    return (
+      <NeighborOnlyNotice
+        title="الانضمام متاح لحسابات الجيران فقط"
+        body="حسابات الموردين والإدارة لا يمكنها الانضمام إلى جمعيات الأحياء. للانضمام سجّل الدخول بحساب جار."
+        homeHref={viewerRole === "ADMIN" ? "/admin" : "/supplier"}
+        homeLabel="العودة إلى لوحتي"
+      />
+    );
+  }
 
   if (isJoinable && !isAuthenticated) {
     const returnUrl = encodeURIComponent(`/pools/${pool.slug}`);
@@ -147,14 +162,21 @@ export function JoinPoolPanel({
           <div className="flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-bold text-ink">
-                {remainingUnits === 0
-                  ? "اكتمل عدد الحصص في هذه الجمعية"
-                  : "أُغلق باب الانضمام لهذه الحملة"}
+                {pool.status === "EXPIRED"
+                  ? "انتهت مهلة هذه الجمعية دون اكتمال العدد"
+                  : remainingUnits === 0
+                    ? "اكتمل عدد الحصص في هذه الجمعية"
+                    : "أُغلق باب الانضمام لهذه الحملة"}
               </h2>
               <span className="inline-flex items-center rounded-full border border-gold/50 bg-gold-soft px-2.5 py-0.5 text-xs font-bold text-ink">
                 {STATUS_LABELS[pool.status]}
               </span>
             </div>
+            {pool.status === "EXPIRED" ? (
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+                لم يكتمل عدد الحصص قبل انتهاء المهلة فأُغلقت الجمعية دون شحن. يمكنك فتح جمعية جديدة أو الانضمام إلى جمعية أخرى مفتوحة في حيّك.
+              </p>
+            ) : (
             <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
               تم حجز{" "}
               <span className="tabular-nums font-bold text-ink">
@@ -166,6 +188,7 @@ export function JoinPoolPanel({
               </span>
               . إذا كان لديك حجز مسبق يمكنك تتبعه مباشرة بكود الاستلام.
             </p>
+            )}
           </div>
         </div>
 
@@ -174,7 +197,7 @@ export function JoinPoolPanel({
             href="/track"
             className="pressable inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-canvas hover:bg-brand-hover"
           >
-            تتبّع حجزك بكود JW-XXXX
+            تتبّع حجزك بكود JW-XXXXXXXX
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <Link

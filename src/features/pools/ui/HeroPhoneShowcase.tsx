@@ -46,7 +46,7 @@ export function HeroPhoneShowcase() {
                 dir="ltr"
                 className="mt-[2cqw] font-mono text-[10cqw] font-extrabold tabular-nums tracking-wider text-accent-on-brand"
               >
-                JW-XXXX
+                JW-XXXXXXXX
               </p>
             </div>
 

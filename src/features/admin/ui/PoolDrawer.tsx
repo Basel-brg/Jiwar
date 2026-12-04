@@ -9,6 +9,7 @@ import {
   adminPoolTiersResponseSchema,
   validateTiers,
 } from "@/features/admin/schemas";
+import { getAllowedNextStatuses } from "@/features/admin/pool-status-transitions";
 import type { PoolDetail, PoolStatusValue } from "@/features/admin/types";
 import { adminDelete, adminGet, adminPatch, adminPut, firstFieldError } from "./admin-client";
 import {
@@ -206,7 +207,7 @@ export function PoolDrawer({
   function askDelete(title: string): void {
     setConfirm({
       title: "حذف الجمعية نهائياً",
-      description: "سيُحذف كل ما يرتبط بها: الشرائح والمشاركات والسجل الزمني. لا يمكن التراجع.",
+      description: "ستُحذف الجمعية مع شرائحها وسجلها الزمني. لا يمكن حذف جمعية فيها مشاركات جيران. لا يمكن التراجع.",
       confirmLabel: "حذف نهائي",
       danger: true,
       typedPhrase: title,
@@ -218,6 +219,16 @@ export function PoolDrawer({
       },
     });
   }
+
+  const allowedNext: PoolStatusValue[] =
+    detail === null
+      ? []
+      : getAllowedNextStatuses({
+          status: detail.status,
+          claimedUnits: detail.claimedUnits,
+          maxUnits: detail.maxUnits,
+          expiresAt: new Date(detail.expiresAt),
+        });
 
   return (
     <Drawer title={detail === null ? "تفاصيل الجمعية" : detail.title} onClose={onClose}>
@@ -247,7 +258,7 @@ export function PoolDrawer({
             <h3 id="edit-heading" className="text-sm font-bold text-ink">
               بيانات الجمعية
             </h3>
-            <PoolFormFields idPrefix="edit" value={form} onChange={setForm} errors={fieldErrors} />
+            <PoolFormFields idPrefix="edit" value={form} onChange={setForm} errors={fieldErrors} priceLocked={detail.claimedUnits > 0} />
             {formMsg !== null && (
               <p className="text-sm text-danger" role="alert">
                 {formMsg}
@@ -262,13 +273,18 @@ export function PoolDrawer({
             <h3 id="tiers-heading" className="text-sm font-bold text-ink">
               شرائح التسعير
             </h3>
-            <TiersEditor idPrefix="edit-tier" rows={rows} onChange={setRows} disabled={savingTiers} />
+            {detail.claimedUnits > 0 && (
+              <p className="text-sm text-ink-muted">
+                الشرائح مقفلة لأن جيراناً انضموا إلى الجمعية بالأسعار الحالية.
+              </p>
+            )}
+            <TiersEditor idPrefix="edit-tier" rows={rows} onChange={setRows} disabled={savingTiers || detail.claimedUnits > 0} />
             {tierMsg !== null && (
               <p className="text-sm text-danger" role="alert">
                 {tierMsg}
               </p>
             )}
-            <PrimaryButton pending={savingTiers} onClick={() => void saveTiers()}>
+            <PrimaryButton pending={savingTiers} disabled={detail.claimedUnits > 0} onClick={() => void saveTiers()}>
               حفظ الشرائح
             </PrimaryButton>
           </section>
@@ -285,8 +301,8 @@ export function PoolDrawer({
                   value={nextStatus}
                   onChange={(e) => setNextStatus(isStatus(e.target.value) ? e.target.value : "")}
                 >
-                  <option value="">اختر…</option>
-                  {POOL_STATUSES.filter((s) => s !== detail.status).map((s) => (
+                  <option value="">{allowedNext.length === 0 ? "لا انتقالات متاحة" : "اختر…"}</option>
+                  {allowedNext.map((s) => (
                     <option key={s} value={s}>
                       {POOL_STATUS_LABELS[s]}
                     </option>
@@ -359,10 +375,19 @@ export function PoolDrawer({
           </section>
 
           <section className="border-t border-border pt-5">
-            <GhostButton danger onClick={() => askDelete(detail.title)}>
+            <GhostButton
+              danger
+              disabled={detail.participations.length > 0}
+              onClick={() => askDelete(detail.title)}
+            >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               حذف الجمعية
             </GhostButton>
+            {detail.participations.length > 0 && (
+              <p className="mt-2 text-xs text-ink-muted">
+                لا يمكن حذف جمعية فيها مشاركات. ألغِ المشاركات أولاً أو انقلها إلى حالة «منتهية».
+              </p>
+            )}
           </section>
         </>
       )}

@@ -10,8 +10,10 @@ import type {
   PoolSummaryCardContract,
 } from "@/types/contracts";
 import { toPoolDetail, toPoolSummary } from "./mappers";
+import { poolStatusWhere } from "@/lib/pool-status";
 import {
   createPoolRecord,
+  expireOpenPoolsPastDeadline,
   findActivePoolCandidates,
   findApprovedActiveService,
   findPoolBySlug,
@@ -28,13 +30,20 @@ export interface ListPoolsFilter {
   q?: string;
 }
 
+/**
+ * Lazily closes unfilled pools whose deadline has passed (OPEN -> EXPIRED + SYSTEM status log).
+ * Only for mutating paths (POST/PATCH). Reads use `effectivePoolStatus` and never write.
+ */
+export async function expireStalePools(): Promise<number> {
+  return expireOpenPoolsPastDeadline("انتهت مهلة الجمعية قبل اكتمال العدد فأُغلقت تلقائياً");
+}
+
 export async function listPools(filter: ListPoolsFilter): Promise<PoolSummaryCardContract[]> {
   const where: Prisma.PoolWhereInput = {
-    status: filter.status,
     supplier: { verificationStatus: "APPROVED" },
   };
-  // An OPEN pool past its deadline is no longer joinable — don't advertise it.
-  if (filter.status === "OPEN") where.expiresAt = { gt: new Date() };
+  // Filter on the effective (read-time) status: an OPEN pool past its deadline counts as EXPIRED.
+  if (filter.status !== undefined) where.AND = [poolStatusWhere(filter.status)];
   if (filter.category !== undefined) where.category = filter.category;
 
   const normCity = filter.city !== undefined ? normalizeArabicToken(filter.city) : "";

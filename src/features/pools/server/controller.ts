@@ -1,6 +1,7 @@
 import "server-only";
 import type { NextResponse } from "next/server";
-import { AuthError, requireAnyAuth } from "@/features/auth/server/session";
+import { AuthError, requireAuth } from "@/features/auth/server/session";
+import { enforceRateLimit, MINUTE } from "@/lib/rate-limit";
 import {
   ApiError,
   handleRouteError,
@@ -34,7 +35,14 @@ export async function handleListPools(req: Request): Promise<NextResponse> {
 
 export async function handleCreatePool(req: Request): Promise<NextResponse> {
   try {
-    const session = await requireAnyAuth();
+    enforceRateLimit(req, { bucket: "pools.create.ip", limit: 20, windowMs: 60 * MINUTE });
+    const session = await requireAuth({ role: "USER" });
+    enforceRateLimit(req, {
+      bucket: "pools.create.user",
+      limit: 5,
+      windowMs: 60 * MINUTE,
+      extraKey: session.userId,
+    });
     const input = await parseBody(req, createPoolBodySchema, 422);
     const pool = await createPoolFromService({ ...input, creatorId: session.userId });
     return jsonOk({ pool }, 201);
@@ -49,12 +57,23 @@ export async function handleCreatePool(req: Request): Promise<NextResponse> {
         "pools.create"
       );
     }
+    if (err instanceof AuthError && err.code === "FORBIDDEN_ROLE") {
+      return handleRouteError(
+        new ApiError(
+          err.status,
+          "FORBIDDEN_ROLE",
+          "فتح الجمعيات متاح لحسابات الجيران فقط"
+        ),
+        "pools.create"
+      );
+    }
     return handleRouteError(err, "pools.create");
   }
 }
 
 export async function handleCheckDuplicatePool(req: Request): Promise<NextResponse> {
   try {
+    enforceRateLimit(req, { bucket: "pools.duplicates.ip", limit: 60, windowMs: MINUTE });
     const query = parseQuery(req, checkDuplicateQuerySchema, 400);
     return jsonOk(await checkDuplicatePool(query));
   } catch (err: unknown) {

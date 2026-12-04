@@ -1,4 +1,4 @@
-export type PoolStatusValue = "OPEN" | "LOCKED" | "SHIPPING" | "DELIVERED";
+export type PoolStatusValue = "OPEN" | "LOCKED" | "SHIPPING" | "DELIVERED" | "EXPIRED";
 export type PoolCategoryValue = "SOLAR" | "FUEL" | "GROCERIES" | "UNIVERSITY";
 export type SupplierStatusValue = "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
 

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, ExternalLink, FileText, Ban, RotateCcw, ShieldCheck, XCircle } from "lucide-react";
+import { BadgeCheck, Download, ExternalLink, FileText, Ban, RotateCcw, ShieldCheck, XCircle } from "lucide-react";
+import { dataUrlToBlob } from "@/lib/data-url";
 import { DOC_TYPE_LABELS } from "@/features/suppliers/schemas";
 import {
   adminSupplierDetailResponseSchema,
@@ -163,8 +164,47 @@ export function SuppliersPanel({
   );
 }
 
+const BLOB_URL_REVOKE_DELAY_MS = 60_000;
+
+function fileExtension(mime: string): string {
+  if (mime === "application/pdf") return "pdf";
+  if (mime === "image/png") return "png";
+  return "jpg";
+}
+
 function DocumentPreview({ doc }: { doc: SupplierDetail["documents"][number] }) {
   const isPdf = doc.mimeType === "application/pdf";
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  const [openFailed, setOpenFailed] = useState(false);
+
+  // Object URL for inline preview + download; revoked when the document changes or unmounts.
+  useEffect(() => {
+    const blob = dataUrlToBlob(doc.fileDataUrl);
+    if (blob === null) {
+      setBlobUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    setBlobUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [doc.fileDataUrl]);
+
+  // Chrome blocks top-level navigation to data: URLs, so open via a short-lived blob URL.
+  function openInNewTab(): void {
+    const blob = dataUrlToBlob(doc.fileDataUrl);
+    if (blob === null) {
+      setOpenFailed(true);
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    // No "noopener" feature here: with it, window.open always returns null and we could not
+    // detect a blocked popup. Detach the opener manually instead.
+    const opened = window.open(url, "_blank");
+    if (opened !== null) opened.opener = null;
+    setOpenFailed(opened === null);
+    window.setTimeout(() => URL.revokeObjectURL(url), BLOB_URL_REVOKE_DELAY_MS);
+  }
+
   return (
     <figure className="overflow-hidden rounded-xl border border-border bg-surface">
       <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
@@ -174,27 +214,43 @@ function DocumentPreview({ doc }: { doc: SupplierDetail["documents"][number] }) 
         </span>
         <span className="flex items-center gap-3 text-xs tabular-nums text-ink-muted">
           {Math.max(1, Math.round(doc.fileSizeBytes / 1024))} ك.ب
-          <a
-            href={doc.fileDataUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={openInNewTab}
             className="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
           >
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             فتح في نافذة جديدة
-          </a>
+          </button>
+          {blobUrl !== null && (
+            <a
+              href={blobUrl}
+              download={`${doc.title}.${fileExtension(doc.mimeType)}`}
+              className="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              تنزيل
+            </a>
+          )}
         </span>
       </figcaption>
-      {isPdf ? (
+      {openFailed && (
+        <p role="alert" className="border-b border-border px-3 py-2 text-xs font-medium text-danger">
+          تعذّر فتح الملف، تأكد من السماح بالنوافذ المنبثقة أو استخدم زر التنزيل.
+        </p>
+      )}
+      {blobUrl === null ? (
+        <p className="px-3 py-6 text-center text-sm text-ink-muted">تعذّر عرض هذا الملف.</p>
+      ) : isPdf ? (
         <iframe
-          src={doc.fileDataUrl}
+          src={blobUrl}
           title={doc.title}
           className="h-96 w-full bg-surface-subtle"
         />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={doc.fileDataUrl}
+          src={blobUrl}
           alt={`${DOC_TYPE_LABELS[doc.docType]} — ${doc.title}`}
           className="h-96 w-full bg-surface-subtle object-contain"
         />

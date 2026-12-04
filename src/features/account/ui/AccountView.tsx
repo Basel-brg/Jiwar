@@ -67,6 +67,8 @@ function statusPillClass(status: PoolStatus): string {
       return "border-brand/30 bg-brand/10 text-brand";
     case "DELIVERED":
       return "border-success/30 bg-success/10 text-success";
+    case "EXPIRED":
+      return "border-border bg-surface-subtle text-ink-muted";
   }
 }
 

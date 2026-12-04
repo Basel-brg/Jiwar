@@ -142,7 +142,7 @@ export function TrackBookingView() {
       setInputCode(trimmedParam.toUpperCase());
       setValidationError(
         parsed.error.issues[0]?.message ??
-          "يرجى إدخال كود استلام صحيح بصيغة JW-XXXX"
+          "يرجى إدخال كود استلام صحيح بصيغة JW-XXXXXXXX"
       );
       setActiveCode(null);
       setTracking(null);
@@ -203,7 +203,7 @@ export function TrackBookingView() {
     if (!parsed.success) {
       setValidationError(
         parsed.error.issues[0]?.message ??
-          "يرجى إدخال كود استلام صحيح بصيغة JW-XXXX"
+          "يرجى إدخال كود استلام صحيح بصيغة JW-XXXXXXXX"
       );
       return;
     }
@@ -257,7 +257,7 @@ export function TrackBookingView() {
           <p className="mt-2.5 text-sm leading-relaxed text-ink-muted sm:text-base">
             أدخل كود الاستلام الخاص بك (بصيغة{" "}
             <span dir="ltr" className="font-mono font-semibold text-ink">
-              JW-XXXX
+              JW-XXXXXXXX
             </span>
             ) لمراجعة إيصال الحصة، السعر النهائي بعد خصم الحي، وموقع التسليم.
           </p>
@@ -283,7 +283,7 @@ export function TrackBookingView() {
               dir="ltr"
               autoComplete="off"
               spellCheck={false}
-              maxLength={10}
+              maxLength={16}
               value={inputCode}
               onChange={(event) => {
                 const upper = event.target.value.toUpperCase();
@@ -292,7 +292,7 @@ export function TrackBookingView() {
                   setValidationError(null);
                 }
               }}
-              placeholder="JW-XXXX"
+              placeholder="JW-XXXXXXXX"
               aria-invalid={validationError !== null}
               aria-describedby={
                 validationError !== null ? "pickup-code-error" : undefined
@@ -396,7 +396,7 @@ export function TrackBookingView() {
               <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-ink-muted">
                 تأكّد من كتابة الكود بصيغة{" "}
                 <span dir="ltr" className="font-mono font-semibold text-ink">
-                  JW-XXXX
+                  JW-XXXXXXXX
                 </span>{" "}
                 كما ظهر لك في بطاقة الاستلام عند الانضمام لجمعية الحي، أو تصفّح
                 الجمعيات المفتوحة للانضمام الآن.
@@ -440,7 +440,7 @@ export function TrackBookingView() {
                     <p className="text-sm leading-relaxed text-ink-muted">
                       عند انضمامك لأي حملة في حيك، تحصل على كود استلام خاص{" "}
                       <span dir="ltr" className="font-mono font-semibold text-ink">
-                        JW-XXXX
+                        JW-XXXXXXXX
                       </span>
                       . أدخل الكود أعلاه لمتابعة نزول السعر مع انضمام الجيران
                       وموعد وصول الشحنة لنقطة الحي.

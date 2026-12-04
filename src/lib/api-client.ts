@@ -46,7 +46,7 @@ const PoolSummaryCardSchema: z.ZodType<PoolSummaryCardContract> = z.object({
   basePriceCents: z.number(),
   maxUnits: z.number(),
   claimedUnits: z.number(),
-  status: z.enum(["OPEN", "LOCKED", "SHIPPING", "DELIVERED"]),
+  status: z.enum(["OPEN", "LOCKED", "SHIPPING", "DELIVERED", "EXPIRED"]),
   expiresAt: z.string(),
   tiers: z.array(PriceTierSchema),
   pricing: ComputedPricingSummarySchema,

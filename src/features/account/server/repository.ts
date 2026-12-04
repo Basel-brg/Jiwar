@@ -72,8 +72,9 @@ export async function updateAccountPasswordHash(
   userId: string,
   passwordHash: string
 ): Promise<void> {
+  // Bumping sessionVersion revokes every previously issued session token for this user.
   await prisma.accountUser.update({
     where: { id: userId },
-    data: { passwordHash },
+    data: { passwordHash, sessionVersion: { increment: 1 } },
   });
 }

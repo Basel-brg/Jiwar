@@ -29,11 +29,14 @@ export function PoolFormFields({
   value,
   onChange,
   errors,
+  priceLocked = false,
 }: {
   idPrefix: string;
   value: PoolFormState;
   onChange: (next: PoolFormState) => void;
   errors: Record<string, string[]>;
+  /** True once neighbors have joined: the base price can no longer change. */
+  priceLocked?: boolean;
 }) {
   const err = (k: string): string | undefined => errors[k]?.[0];
   const set = (patch: Partial<PoolFormState>): void => onChange({ ...value, ...patch });
@@ -82,8 +85,8 @@ export function PoolFormFields({
       <Field id={id("window")} label="موعد الاستلام (اختياري)" error={err("pickupWindow")}>
         <input id={id("window")} className={inputClass} value={value.pickupWindow} onChange={(e) => set({ pickupWindow: e.target.value })} maxLength={120} />
       </Field>
-      <Field id={id("base")} label="السعر الأساسي للوحدة ($)" error={err("basePriceCents")}>
-        <input id={id("base")} type="number" min="0.01" step="0.01" inputMode="decimal" className={`${inputClass} tabular-nums`} value={value.basePrice} onChange={(e) => set({ basePrice: e.target.value })} dir="ltr" />
+      <Field id={id("base")} label="السعر الأساسي للوحدة ($)" error={err("basePriceCents")} hint={priceLocked ? "مقفل بعد انضمام جيران إلى الجمعية" : undefined}>
+        <input id={id("base")} disabled={priceLocked} type="number" min="0.01" step="0.01" inputMode="decimal" className={`${inputClass} tabular-nums`} value={value.basePrice} onChange={(e) => set({ basePrice: e.target.value })} dir="ltr" />
       </Field>
       <Field id={id("max")} label="الحد الأقصى للوحدات" error={err("maxUnits")}>
         <input id={id("max")} type="number" min="1" step="1" inputMode="numeric" className={`${inputClass} tabular-nums`} value={value.maxUnits} onChange={(e) => set({ maxUnits: e.target.value })} dir="ltr" />

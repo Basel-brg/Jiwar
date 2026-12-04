@@ -1,4 +1,5 @@
 import "server-only";
+import { effectivePoolStatus } from "@/lib/pool-status";
 import { hashPassword } from "@/features/auth/server/session";
 import { ApiError, isPrismaCode, zodFieldErrors } from "@/lib/http";
 import { normalizeArabicToken } from "@/lib/location";
@@ -258,7 +259,7 @@ export async function listSupplierPools(supplierId: string): Promise<PoolView[]>
       id: p.id,
       slug: p.slug,
       title: p.title,
-      status: p.status,
+      status: effectivePoolStatus(p.status, p.expiresAt),
       city: p.city,
       neighborhood: p.neighborhood,
       pickupPoint: p.pickupPoint,

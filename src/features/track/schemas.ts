@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pickupCodeSchema } from "@/lib/pickup-code-format";
 import {
   PoolCategorySchema,
   PoolStatusSchema,
@@ -14,11 +15,7 @@ export const trackParamsSchema = z
 
 export const PickupCodeQuerySchema = z
   .object({
-    code: z
-      .string()
-      .trim()
-      .toUpperCase()
-      .regex(/^JW-\d{4}$/, "يرجى إدخال كود استلام صحيح بصيغة JW-XXXX"),
+    code: pickupCodeSchema,
   })
   .strict();
 

@@ -24,11 +24,51 @@ export async function findPools(
   });
 }
 
+/** Public pool lookup: pools of non-APPROVED suppliers are never exposed. */
 export async function findPoolBySlug(
   slug: string,
   client: PoolDbClient = prisma
 ): Promise<PoolDetailRow | null> {
-  return client.pool.findUnique({ where: { slug }, select: poolDetailSelect });
+  return client.pool.findFirst({
+    where: { slug, supplier: { verificationStatus: "APPROVED" } },
+    select: poolDetailSelect,
+  });
+}
+
+/**
+ * Atomically moves every OPEN pool past its deadline to EXPIRED and logs the transition.
+ * Each pool is updated with a guarded `updateMany` so concurrent callers never double-log.
+ * Returns the number of pools expired.
+ */
+export async function expireOpenPoolsPastDeadline(note: string): Promise<number> {
+  return prisma.$transaction(async (tx) => {
+    const now = new Date();
+    const stale = await tx.pool.findMany({
+      where: { status: "OPEN", expiresAt: { lte: now } },
+      select: { id: true },
+    });
+    let expired = 0;
+    for (const pool of stale) {
+      const res = await tx.pool.updateMany({
+        where: { id: pool.id, status: "OPEN", expiresAt: { lte: now } },
+        data: { status: "EXPIRED" },
+      });
+      if (res.count > 0) {
+        expired += 1;
+        await tx.poolStatusLog.create({
+          data: {
+            poolId: pool.id,
+            fromStatus: "OPEN",
+            toStatus: "EXPIRED",
+            note,
+            actorRole: "SYSTEM",
+          },
+          select: { id: true },
+        });
+      }
+    }
+    return expired;
+  });
 }
 
 export async function findActivePoolCandidates(

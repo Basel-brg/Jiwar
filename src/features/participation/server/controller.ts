@@ -1,6 +1,7 @@
 import "server-only";
 import type { NextResponse } from "next/server";
-import { AuthError, requireAnyAuth } from "@/features/auth/server/session";
+import { AuthError, requireAnyAuth, requireAuth } from "@/features/auth/server/session";
+import { enforceRateLimit, MINUTE } from "@/lib/rate-limit";
 import {
   ApiError,
   handleRouteError,
@@ -16,7 +17,14 @@ export async function handleJoinPool(
   ctx: { params: Promise<{ slug: string }> }
 ): Promise<NextResponse> {
   try {
-    const session = await requireAnyAuth();
+    enforceRateLimit(req, { bucket: "pools.join.ip", limit: 30, windowMs: 10 * MINUTE });
+    const session = await requireAuth({ role: "USER" });
+    enforceRateLimit(req, {
+      bucket: "pools.join.user",
+      limit: 10,
+      windowMs: 10 * MINUTE,
+      extraKey: session.userId,
+    });
     const params = await parseParams(ctx.params, joinPoolParamsSchema);
     const body = await parseBody(req, joinPoolBodySchema, 422);
     const result = await joinPool(params.slug, { ...body, userId: session.userId });
@@ -28,6 +36,16 @@ export async function handleJoinPool(
           err.status,
           "UNAUTHENTICATED",
           "يجب تسجيل الدخول أو إنشاء حساب أولاً للانضمام إلى الجمعية"
+        ),
+        "participation.join"
+      );
+    }
+    if (err instanceof AuthError && err.code === "FORBIDDEN_ROLE") {
+      return handleRouteError(
+        new ApiError(
+          err.status,
+          "FORBIDDEN_ROLE",
+          "الانضمام إلى الجمعيات متاح لحسابات الجيران فقط"
         ),
         "participation.join"
       );

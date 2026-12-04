@@ -49,6 +49,8 @@ function getStepIndex(status: PoolStatus): number {
       return 2;
     case "DELIVERED":
       return 3;
+    case "EXPIRED":
+      return 0;
   }
 }
 
@@ -62,6 +64,8 @@ function getStatusPillClass(status: PoolStatus): string {
       return "border-brand/30 bg-brand/10 text-brand";
     case "DELIVERED":
       return "border-success/30 bg-success/10 text-success";
+    case "EXPIRED":
+      return "border-border bg-surface-subtle text-ink-muted";
   }
 }
 
@@ -77,6 +81,13 @@ function isValidTab(raw: string | null): raw is OrdersTab {
 
 function DeliveryStepper({ status }: { status: PoolStatus }) {
   const currentIdx = getStepIndex(status);
+  if (status === "EXPIRED") {
+    return (
+      <p className="pt-1 text-xs font-medium text-ink-muted">
+        انتهت مهلة الجمعية قبل اكتمال العدد ولم يُنفَّذ الطلب.
+      </p>
+    );
+  }
   return (
     <ol
       aria-label="مراحل اكتمال الجمعية والتوصيل"

@@ -5,6 +5,11 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Search, TicketCheck } from "lucide-react";
 import { adminPickupLookupResponseSchema } from "@/features/admin/schemas";
 import type { PickupLookupResult } from "@/features/admin/types";
+import {
+  PICKUP_CODE_FORMAT_MESSAGE,
+  isValidPickupCode,
+  normalizePickupCode,
+} from "@/lib/pickup-code-format";
 import { adminDelete, adminGet, adminPost, firstFieldError } from "./admin-client";
 import {
   ConfirmDialog,
@@ -20,7 +25,6 @@ import {
   type ConfirmConfig,
 } from "./shared";
 
-const CODE_RE = /^JW-[A-Z0-9]{4,6}$/;
 
 export function PickupsPanel({ initialCode }: { initialCode: string }) {
   const router = useRouter();
@@ -33,10 +37,10 @@ export function PickupsPanel({ initialCode }: { initialCode: string }) {
   const { toast, show } = useToast();
 
   async function lookup(raw: string): Promise<void> {
-    const normalized = raw.trim().toUpperCase();
-    if (!CODE_RE.test(normalized)) {
+    const normalized = normalizePickupCode(raw);
+    if (!isValidPickupCode(normalized)) {
       setResult(null);
-      setMessage("صيغة الكود غير صحيحة، مثال: JW-1234");
+      setMessage(PICKUP_CODE_FORMAT_MESSAGE);
       return;
     }
     setSearching(true);
@@ -114,8 +118,8 @@ export function PickupsPanel({ initialCode }: { initialCode: string }) {
               id="pickup-code"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="JW-XXXX"
-              maxLength={10}
+              placeholder="JW-XXXXXXXX"
+              maxLength={16}
               autoComplete="off"
               dir="ltr"
               className={`${inputClass} font-mono uppercase tabular-nums`}

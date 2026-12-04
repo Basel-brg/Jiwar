@@ -37,7 +37,7 @@ const TIMELINE_STEPS: readonly TimelineStepDefinition[] = [
   {
     status: "DELIVERED",
     title: "تم التسليم في نقطة الحي",
-    description: "جاهز للاستلام عبر مطابقة كود JW-XXXX",
+    description: "جاهز للاستلام عبر مطابقة كود JW-XXXXXXXX",
   },
 ];
 
@@ -51,6 +51,8 @@ function renderStepIcon(status: PoolStatus, className: string) {
       return <Truck className={className} />;
     case "DELIVERED":
       return <PackageCheck className={className} />;
+    case "EXPIRED":
+      return <Clock className={className} />;
   }
 }
 
@@ -115,7 +117,9 @@ export function PoolStatusTimeline({
           className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
             currentStatus === "DELIVERED"
               ? "border-success bg-success text-surface"
-              : currentStatus === "SHIPPING"
+              : currentStatus === "EXPIRED"
+                ? "border-border bg-surface-subtle text-ink-muted"
+                : currentStatus === "SHIPPING"
                 ? "border-accent/50 bg-accent-soft text-ink"
                 : "border-brand/25 bg-brand/10 text-brand"
           }`}
@@ -128,7 +132,17 @@ export function PoolStatusTimeline({
         </span>
       </div>
 
+      {currentStatus === "EXPIRED" && (
+        <div
+          role="status"
+          className="mt-6 rounded-xl border border-border bg-surface-subtle/60 px-4 py-3 text-sm leading-relaxed text-ink"
+        >
+          انتهت مهلة هذه الجمعية قبل اكتمال العدد، لذلك أُغلقت دون شحن ولم يُنفَّذ أي طلب.
+        </div>
+      )}
+
       {/* Architectural 4-Stage Stepper */}
+      {currentStatus !== "EXPIRED" && (
       <ol className="mt-6 grid gap-4 md:grid-cols-4 md:gap-3">
         {TIMELINE_STEPS.map((step, index) => {
           const isCompleted =
@@ -241,6 +255,7 @@ export function PoolStatusTimeline({
           );
         })}
       </ol>
+      )}
 
       {/* Actual Status Logs Ledger */}
       <div className="mt-6 border-t border-border pt-5">

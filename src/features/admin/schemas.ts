@@ -1,8 +1,9 @@
+import { pickupCodeSchema } from "@/lib/pickup-code-format";
 import { z } from "zod";
 import { DOC_TYPES } from "@/features/suppliers/schemas";
 
 export const POOL_CATEGORIES = ["SOLAR", "FUEL", "GROCERIES", "UNIVERSITY"] as const;
-export const POOL_STATUSES = ["OPEN", "LOCKED", "SHIPPING", "DELIVERED"] as const;
+export const POOL_STATUSES = ["OPEN", "LOCKED", "SHIPPING", "DELIVERED", "EXPIRED"] as const;
 export const SUPPLIER_STATUSES = ["PENDING", "APPROVED", "REJECTED", "SUSPENDED"] as const;
 
 export const poolCategorySchema = z.enum(POOL_CATEGORIES);
@@ -43,11 +44,7 @@ export const servicesQuerySchema = z
 
 export const pickupLookupQuerySchema = z
   .object({
-    code: z
-      .string()
-      .trim()
-      .transform((v) => v.toUpperCase())
-      .pipe(z.string().regex(/^JW-[A-Z0-9]{4,6}$/, "صيغة الكود غير صحيحة (JW-XXXX)")),
+    code: pickupCodeSchema,
   })
   .strict();
 
@@ -170,11 +167,7 @@ export const statusBodySchema = z
 
 export const confirmPickupBodySchema = z
   .object({
-    pickupCode: z
-      .string()
-      .trim()
-      .transform((v) => v.toUpperCase())
-      .pipe(z.string().regex(/^JW-[A-Z0-9]{4,6}$/)),
+    pickupCode: pickupCodeSchema,
   })
   .strict();
 

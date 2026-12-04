@@ -169,7 +169,7 @@ export function PoolsTab() {
             autoComplete="off"
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            placeholder="JW-XXXX"
+            placeholder="JW-XXXXXXXX"
             disabled={confirming}
             aria-describedby={codeError !== null ? "pickup-code-error" : undefined}
             aria-invalid={codeError !== null}

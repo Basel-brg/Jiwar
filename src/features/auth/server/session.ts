@@ -1,23 +1,28 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import argon2 from "argon2";
-import { z } from "zod";
 import { getServerEnv } from "@/lib/env";
 import { ApiError } from "@/lib/http";
 import type { SupplierVerificationStatus } from "@/types/contracts";
-import { findSessionAccountUserById } from "./repository";
+import { findSessionAccountUserById, findSessionVersionByUserId, incrementSessionVersion } from "./repository";
+import {
+  SESSION_TTL_SECONDS,
+  isSessionVersionCurrent,
+  signSessionToken,
+  verifySessionToken,
+  type SessionTokenClaims,
+} from "./session-token";
 
 /**
  * Jiwar session auth.
  * - Passwords: Argon2id.
  * - Session: stateless HMAC-SHA256 signed token in an HttpOnly + SameSite=Lax cookie.
- *   The payload carries ONLY the user id + expiry. Role / supplier status are always
- *   re-read from the DB on every request (never trusted from the cookie).
+ *   The payload carries ONLY the user id, session version (`sv`) + expiry. Role / supplier
+ *   status are always re-read from the DB on every request (never trusted from the cookie).
+ *   Tokens whose `sv` differs from the DB value are rejected (logout / password change revoke).
  */
 
 export const SESSION_COOKIE = "jiwar_session";
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 function getSecret(): string {
   return getServerEnv().AUTH_SECRET;
@@ -42,45 +47,24 @@ export async function verifyPassword(hash: string, plain: string): Promise<boole
   }
 }
 
-// ---------- Token signing ----------
+// ---------- Token signing (pure helpers live in ./session-token) ----------
 
-const tokenPayloadSchema = z.object({ uid: z.string().min(1), exp: z.number().int() }).strict();
-
-function sign(data: string): string {
-  return createHmac("sha256", getSecret()).update(data).digest("base64url");
+export function createSessionToken(userId: string, sessionVersion: number): string {
+  return signSessionToken({ userId, sessionVersion }, getSecret());
 }
 
-export function createSessionToken(userId: string): string {
-  const payload = Buffer.from(
-    JSON.stringify({ uid: userId, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS })
-  ).toString("base64url");
-  return `${payload}.${sign(payload)}`;
-}
-
-export function readSessionToken(token: string | undefined): string | null {
-  if (token === undefined) return null;
-  const [payload, signature] = token.split(".");
-  if (payload === undefined || signature === undefined) return null;
-  const expected = Buffer.from(sign(payload));
-  const given = Buffer.from(signature);
-  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
-  let raw: unknown;
-  try {
-    raw = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-  } catch {
-    return null;
-  }
-  const parsed = tokenPayloadSchema.safeParse(raw);
-  if (!parsed.success) return null;
-  if (parsed.data.exp < Math.floor(Date.now() / 1000)) return null;
-  return parsed.data.uid;
+export function readSessionToken(token: string | undefined): SessionTokenClaims | null {
+  return verifySessionToken(token, getSecret());
 }
 
 // ---------- Cookie helpers (Route Handlers / Server Actions only) ----------
 
+/** Issues a fresh session cookie bound to the user's CURRENT sessionVersion. */
 export async function setSessionCookie(userId: string): Promise<void> {
+  const record = await findSessionVersionByUserId(userId);
+  if (record === null) throw new AuthError(401, "UNAUTHENTICATED");
   const store = await cookies();
-  store.set(SESSION_COOKIE, createSessionToken(userId), {
+  store.set(SESSION_COOKIE, createSessionToken(userId, record.sessionVersion), {
     httpOnly: true,
     secure: getServerEnv().NODE_ENV === "production",
     sameSite: "lax",
@@ -92,6 +76,18 @@ export async function setSessionCookie(userId: string): Promise<void> {
 export async function clearSessionCookie(): Promise<void> {
   const store = await cookies();
   store.delete(SESSION_COOKIE);
+}
+
+/**
+ * Logout: revokes every outstanding token of the current user (sessionVersion + 1) when a
+ * valid session exists, then clears the cookie. Safe to call without a session.
+ */
+export async function revokeCurrentSessionAndClearCookie(): Promise<void> {
+  const session = await getSessionUser();
+  if (session !== null) {
+    await incrementSessionVersion(session.userId);
+  }
+  await clearSessionCookie();
 }
 
 // ---------- Session resolution ----------
@@ -128,11 +124,12 @@ export type SessionUser =
 /** Returns the verified session user (fresh from DB) or null. Never throws on bad cookies. */
 export async function getSessionUser(): Promise<SessionUser | null> {
   const store = await cookies();
-  const userId = readSessionToken(store.get(SESSION_COOKIE)?.value);
-  if (userId === null) return null;
+  const claims = readSessionToken(store.get(SESSION_COOKIE)?.value);
+  if (claims === null) return null;
 
-  const user = await findSessionAccountUserById(userId);
+  const user = await findSessionAccountUserById(claims.userId);
   if (user === null) return null;
+  if (!isSessionVersionCurrent(claims.sessionVersion, user.sessionVersion)) return null;
 
   if (user.role === "USER") {
     return {

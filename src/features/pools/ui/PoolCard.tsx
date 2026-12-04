@@ -14,6 +14,7 @@ const STATUS_BADGE_CLASSES: Readonly<Record<PoolStatus, string>> = {
   LOCKED: "border-gold/50 bg-gold-soft text-ink",
   SHIPPING: "border-accent/50 bg-accent-soft text-ink",
   DELIVERED: "bg-success text-surface",
+  EXPIRED: "border-border bg-surface-subtle text-ink-muted",
 };
 
 const CTA_LABEL_BY_STATUS: Readonly<Record<PoolStatus, string>> = {
@@ -21,6 +22,7 @@ const CTA_LABEL_BY_STATUS: Readonly<Record<PoolStatus, string>> = {
   LOCKED: "تفاصيل الحملة المكتملة",
   SHIPPING: "متابعة توصيل الحملة",
   DELIVERED: "عرض سجل التسليم",
+  EXPIRED: "انتهت المهلة دون اكتمال",
 };
 
 export function PoolCard({ pool }: PoolCardProps) {

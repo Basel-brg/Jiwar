@@ -89,10 +89,12 @@ export function handleRouteError(
   headers?: HeadersInit
 ): NextResponse<ApiErrorResponseContract> {
   if (err instanceof ApiError) {
-    const mergedHeaders = headers ?? err.extra?.headers;
+    // Merge caller headers with the error's own headers (e.g. Retry-After on 429).
+    const mergedHeaders = new Headers(headers);
+    new Headers(err.extra?.headers).forEach((value, key) => mergedHeaders.set(key, value));
     return jsonError(err.status, err.code, err.message, {
       ...err.extra,
-      ...(mergedHeaders !== undefined ? { headers: mergedHeaders } : {}),
+      headers: mergedHeaders,
     });
   }
   if (isPrismaCode(err, "P2034")) {

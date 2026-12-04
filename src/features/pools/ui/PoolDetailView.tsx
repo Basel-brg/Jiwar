@@ -35,6 +35,7 @@ import type { PoolStatus } from "@/types/contracts";
 
 interface PoolViewer {
   isAuthenticated: boolean;
+  role: "USER" | "SUPPLIER" | "ADMIN" | null;
   displayName: string | null;
   phone: string | null;
 }
@@ -54,6 +55,8 @@ function getStatusBadgeStyle(status: PoolStatus): string {
       return "bg-surface-subtle text-brand border-brand/30";
     case "DELIVERED":
       return "bg-success text-surface border-success";
+    case "EXPIRED":
+      return "bg-surface-subtle text-ink-muted border-border";
   }
 }
 
@@ -372,6 +375,7 @@ export function PoolDetailView({ slug, viewer }: PoolDetailViewProps) {
             <JoinPoolPanel
               pool={pool}
               isAuthenticated={viewer?.isAuthenticated ?? false}
+              viewerRole={viewer?.role ?? null}
               defaultNeighborName={viewer?.displayName ?? ""}
               defaultPhone={viewer?.phone ?? ""}
               onPreviewUnitsChange={handlePreviewUnitsChange}

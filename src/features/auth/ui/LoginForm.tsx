@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
-  createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signInWithPopup,
 } from "firebase/auth";
@@ -136,27 +135,8 @@ export function LoginForm({
           return;
         }
 
-        const auth = getFirebaseClientAuth();
-        if (auth !== null) {
-          try {
-            const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
-            const idToken = await cred.user.getIdToken();
-            await exchangeFirebaseToken(idToken, {
-              displayName: displayName.trim(),
-              phone: cleanPhone,
-            });
-            return;
-          } catch (fbErr: unknown) {
-            const code = getFirebaseErrorCode(fbErr);
-            if (code === "auth/operation-not-allowed") {
-              // Fall through to local Argon2id registration if Email/Password isn't enabled in Firebase.
-            } else {
-              setError(mapFirebaseErrorArabic(code));
-              return;
-            }
-          }
-        }
-
+        // Email/password sign-up always uses the local Argon2id account. Firebase email/password
+        // sign-ups would be rejected server-side (EMAIL_NOT_VERIFIED) since no verification mail is sent.
         const data = await registerUserApi({
           displayName: displayName.trim(),
           email: email.trim(),
@@ -186,8 +166,16 @@ export function LoginForm({
             const idToken = await cred.user.getIdToken();
             await exchangeFirebaseToken(idToken);
             return;
-          } catch {
-            // Keep original error message below.
+          } catch (fbErr: unknown) {
+            // Surface actionable server errors (e.g. unverified email / rate limit); otherwise
+            // keep the original generic message below.
+            if (
+              fbErr instanceof ApiClientError &&
+              (fbErr.code === "EMAIL_NOT_VERIFIED" || fbErr.status === 429)
+            ) {
+              setError(fbErr.message);
+              return;
+            }
           }
         }
         setError(getApiErrorMessage(loginErr, "البريد الإلكتروني أو كلمة المرور غير صحيحة"));

@@ -26,21 +26,16 @@ export async function loginWithEmailPassword(input: LoginInput): Promise<{
 }> {
   const user = await findAccountUserByEmailWithPassword(input.email);
 
-  if (user !== null && user.passwordHash === null) {
-    throw new ApiError(
-      401,
-      "FIREBASE_ACCOUNT_ONLY",
-      "هذا الحساب مرتبط بتسجيل الدخول عبر Google أو Firebase. استخدم زر Google للدخول."
-    );
-  }
-
+  // Always run a password verification (against a dummy hash when the user is missing or has
+  // no password) and return one generic error, so responses never reveal whether an email exists
+  // or is bound to a Google/Firebase identity.
   const hash = user?.passwordHash ?? (await getDummyHash());
   const ok = await verifyPassword(hash, input.password);
-  if (user === null || !ok) {
+  if (user === null || user.passwordHash === null || !ok) {
     throw new ApiError(
       401,
       "INVALID_CREDENTIALS",
-      "البريد الإلكتروني أو كلمة المرور غير صحيحة"
+      "البريد الإلكتروني أو كلمة المرور غير صحيحة. إذا كنت سجّلت عبر Google فاستخدم زر Google للدخول."
     );
   }
 
@@ -127,6 +122,13 @@ export async function authenticateWithFirebase(input: FirebaseAuthInput): Promis
     userId = existingIdentity.user.id;
     role = existingIdentity.user.role;
   } else {
+    if (decoded.email_verified !== true) {
+      throw new ApiError(
+        403,
+        "EMAIL_NOT_VERIFIED",
+        "لم يتم التحقق من بريدك الإلكتروني بعد. فعّل بريدك في حساب Google/Firebase ثم أعد المحاولة."
+      );
+    }
     const emailOwner = await findAccountUserIdByEmail(email);
     if (emailOwner !== null) {
       throw new ApiError(

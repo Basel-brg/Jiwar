@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { requirePageAnyAuth } from "@/features/auth/server/guards";
+import { requirePageAnyAuth, roleHome } from "@/features/auth/server/guards";
+import { NeighborOnlyNotice } from "@/components/ui";
 import {
   CreatePoolFlow,
   CreatePoolFlowSkeleton,
@@ -15,7 +16,20 @@ export const metadata: Metadata = {
 };
 
 export default async function CreatePoolPage() {
-  await requirePageAnyAuth("/create");
+  const session = await requirePageAnyAuth("/create");
+
+  if (session.role !== "USER") {
+    return (
+      <div className="mx-auto w-full max-w-2xl px-4 py-16">
+        <NeighborOnlyNotice
+          title="فتح الجمعيات متاح لحسابات الجيران فقط"
+          body="حسابات الموردين والإدارة لا يمكنها فتح جمعيات الأحياء. استخدم لوحة حسابك لإدارة العروض والجمعيات، أو سجّل بحساب جار لفتح جمعية."
+          homeHref={roleHome(session.role)}
+          homeLabel="العودة إلى لوحتي"
+        />
+      </div>
+    );
+  }
 
   return (
     <Suspense fallback={<CreatePoolFlowSkeleton />}>
