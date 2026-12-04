@@ -14,7 +14,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { LivePriceDropRing } from "@/modules/pools/ui/LivePriceDropRing";
+import { LivePriceDropRing } from "@/features/pools/ui/LivePriceDropRing";
 import { JoinPoolPanel } from "@/modules/participation/ui/JoinPoolPanel";
 import { NeighborhoodPickupPass } from "@/modules/participation/ui/NeighborhoodPickupPass";
 import {
@@ -24,10 +24,12 @@ import {
 import {
   CATEGORY_LABELS,
   STATUS_LABELS,
-  fetchPoolDetailBySlug,
-  type JoinPoolResult,
-  type PickupPassReceipt,
   type PoolDetailViewContract,
+} from "@/features/pools/schemas";
+import { fetchPoolDetailBySlug } from "@/features/pools/ui/pools-client";
+import type {
+  JoinPoolResult,
+  PickupPassReceipt,
 } from "@/modules/pools/ui/public-api";
 import type { PoolStatus } from "@/types/contracts";
 

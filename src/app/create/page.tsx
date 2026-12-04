@@ -5,7 +5,7 @@ import { getSessionUser } from "@/lib/auth";
 import {
   CreatePoolFlow,
   CreatePoolFlowSkeleton,
-} from "@/modules/pools/ui/CreatePoolFlow";
+} from "@/features/pools/ui/CreatePoolFlow";
 
 export const dynamic = "force-dynamic";
 

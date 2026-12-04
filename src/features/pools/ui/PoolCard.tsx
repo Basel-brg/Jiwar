@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, MapPin, ShieldCheck, Users } from "lucide-react";
 import { formatUsdFromCents } from "@/lib/pricing";
-import { CATEGORY_LABELS, STATUS_LABELS } from "@/modules/pools/ui/public-api";
+import { CATEGORY_LABELS, STATUS_LABELS } from "@/features/pools/schemas";
 import type { PoolStatus, PoolSummaryCardContract } from "@/types/contracts";
 
 interface PoolCardProps {

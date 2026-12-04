@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
-import { HomeShowcase } from "@/modules/pools/ui/HomeShowcase";
-import { PoolCardSkeleton } from "@/modules/pools/ui/PoolCard";
+import { HomeShowcase } from "@/features/pools/ui/HomeShowcase";
+import { PoolCardSkeleton } from "@/features/pools/ui/PoolCard";
 
 function HomePageSuspenseFallback() {
   return (

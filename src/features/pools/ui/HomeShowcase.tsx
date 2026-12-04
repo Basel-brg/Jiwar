@@ -16,14 +16,14 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-import { HeroPhoneShowcase } from "@/modules/pools/ui/HeroPhoneShowcase";
-import { PoolCard, PoolCardSkeleton } from "@/modules/pools/ui/PoolCard";
+import { HeroPhoneShowcase } from "@/features/pools/ui/HeroPhoneShowcase";
+import { PoolCard, PoolCardSkeleton } from "@/features/pools/ui/PoolCard";
 import {
   CATEGORY_LABELS,
   PoolCategorySchema,
   SYRIAN_CITIES,
-  fetchPublicPools,
-} from "@/modules/pools/ui/public-api";
+} from "@/features/pools/schemas";
+import { fetchPublicPools } from "@/features/pools/ui/pools-client";
 import type { PoolCategory, PoolSummaryCardContract } from "@/types/contracts";
 
 type CategoryFilter = PoolCategory | "ALL";

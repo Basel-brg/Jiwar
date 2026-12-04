@@ -25,10 +25,14 @@ import {
   CATEGORY_LABELS,
   CreatePoolInputSchema,
   SYRIAN_CITIES,
-  checkNeighborhoodDuplicatePool,
-  fetchVerifiedSuppliers,
-  submitCreatePool,
   type DuplicatePoolCheckResult,
+} from "@/features/pools/schemas";
+import {
+  checkNeighborhoodDuplicatePool,
+  submitCreatePool,
+} from "@/features/pools/ui/pools-client";
+import {
+  fetchVerifiedSuppliers,
   type VerifiedSupplierServiceView,
   type VerifiedSupplierView,
 } from "@/modules/pools/ui/public-api";

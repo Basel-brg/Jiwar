@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getSessionUser } from "@/lib/auth";
-import { PoolDetailView } from "@/modules/pools/ui/PoolDetailView";
-import { getPoolDetailBySlug } from "@/modules/pools/server/queries";
+import { PoolDetailView } from "@/features/pools/ui/PoolDetailView";
+import { getPoolDetailBySlug } from "@/features/pools/server/service";
 
 export const dynamic = "force-dynamic";
 

@@ -54,8 +54,24 @@ export const poolDetailSelect = {
   },
 } satisfies Prisma.PoolSelect;
 
+export const availableServiceSelect = {
+  id: true,
+  supplierId: true,
+  title: true,
+  description: true,
+  category: true,
+  unitLabel: true,
+  imageUrl: true,
+  basePriceCents: true,
+  maxUnits: true,
+  tiers: { select: { minUnits: true, priceCents: true } },
+} satisfies Prisma.SupplierServiceSelect;
+
 export type PoolSummaryRow = Prisma.PoolGetPayload<{ select: typeof poolSummarySelect }>;
 export type PoolDetailRow = Prisma.PoolGetPayload<{ select: typeof poolDetailSelect }>;
+export type AvailableServiceRow = Prisma.SupplierServiceGetPayload<{
+  select: typeof availableServiceSelect;
+}>;
 
 export function toPoolSummary(row: PoolSummaryRow): PoolSummaryCardContract {
   const tiers = row.tiers.map((t) => ({
