@@ -13,14 +13,19 @@ import {
   PlusCircle,
   RotateCcw,
 } from "lucide-react";
+import { ToastView, useToast } from "@/components/ui";
+import { ApiClientError, getApiErrorMessage, getApiFieldErrors } from "@/lib/api-client";
+import { STATUS_LABELS } from "@/features/pools/schemas";
 import {
-  accountOverviewSchema,
   changePasswordSchema,
   updateProfileSchema,
   type AccountOverview,
-} from "@/modules/account/schemas";
-import { ToastView, useToast } from "@/components/ui";
-import { STATUS_LABELS } from "@/features/pools/schemas";
+} from "@/features/account/schemas";
+import {
+  changePasswordApi,
+  fetchAccountOverview,
+  updateProfileApi,
+} from "@/features/account/ui/account-client";
 import { useSignOut } from "@/features/auth/ui/useSignOut";
 import type { PoolStatus } from "@/types/contracts";
 
@@ -42,22 +47,14 @@ const memberSinceFormat = new Intl.DateTimeFormat("ar-SY-u-nu-latn", {
   month: "long",
 });
 
-function readFieldErrors(data: unknown): FieldErrors {
-  if (typeof data !== "object" || data === null || !("fieldErrors" in data)) return {};
-  const raw = data.fieldErrors;
-  if (typeof raw !== "object" || raw === null) return {};
+function toSingleFieldErrors(err: unknown): FieldErrors {
+  const raw = getApiFieldErrors(err);
   const out: FieldErrors = {};
   for (const [key, value] of Object.entries(raw)) {
-    if (Array.isArray(value) && typeof value[0] === "string") out[key] = value[0];
+    const first = value[0];
+    if (first !== undefined) out[key] = first;
   }
   return out;
-}
-
-function readError(data: unknown, fallback: string): string {
-  if (typeof data === "object" && data !== null && "error" in data && typeof data.error === "string") {
-    return data.error;
-  }
-  return fallback;
 }
 
 function statusPillClass(status: PoolStatus): string {
@@ -150,24 +147,12 @@ function ProfileForm({
     setErrors({});
     setPending(true);
     try {
-      const res = await fetch("/api/account", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      });
-      const body: unknown = await res.json().catch(() => null);
-      if (!res.ok) {
-        setErrors(readFieldErrors(body));
-        notify("error", readError(body, "تعذّر حفظ التعديلات، حاول مجدداً"));
-        return;
-      }
-      onSaved({
-        displayName: parsed.data.displayName,
-        phone: parsed.data.phone.length > 0 ? parsed.data.phone : null,
-      });
+      const updated = await updateProfileApi(parsed.data);
+      onSaved(updated);
       notify("success", "تم حفظ بياناتك");
-    } catch {
-      notify("error", "تعذّر الاتصال بالخادم، تحقق من الإنترنت وحاول مجدداً");
+    } catch (err) {
+      setErrors(toSingleFieldErrors(err));
+      notify("error", getApiErrorMessage(err, "تعذّر حفظ التعديلات، حاول مجدداً"));
     } finally {
       setPending(false);
     }
@@ -247,22 +232,13 @@ function PasswordForm({ notify }: { notify: (kind: "success" | "error", text: st
     setErrors({});
     setPending(true);
     try {
-      const res = await fetch("/api/account/password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      });
-      if (!res.ok) {
-        const body: unknown = await res.json().catch(() => null);
-        setErrors(readFieldErrors(body));
-        notify("error", readError(body, "تعذّر تغيير كلمة المرور، حاول مجدداً"));
-        return;
-      }
+      await changePasswordApi(parsed.data);
       setCurrentPassword("");
       setNewPassword("");
       notify("success", "تم تغيير كلمة المرور");
-    } catch {
-      notify("error", "تعذّر الاتصال بالخادم، تحقق من الإنترنت وحاول مجدداً");
+    } catch (err) {
+      setErrors(toSingleFieldErrors(err));
+      notify("error", getApiErrorMessage(err, "تعذّر تغيير كلمة المرور، حاول مجدداً"));
     } finally {
       setPending(false);
     }
@@ -340,27 +316,17 @@ export function AccountView() {
   const load = useCallback(async () => {
     setState({ status: "loading" });
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 12000);
-      const res = await fetch("/api/account", { cache: "no-store", signal: controller.signal });
-      clearTimeout(timer);
-      if (res.status === 401) {
+      const overview = await fetchAccountOverview();
+      setState({ status: "ready", data: overview });
+    } catch (err) {
+      if (err instanceof ApiClientError && err.status === 401) {
         router.replace("/login?redirect=/account");
         return;
       }
-      const body: unknown = await res.json().catch(() => null);
-      if (!res.ok) {
-        setState({ status: "error", message: readError(body, "تعذّر تحميل بيانات حسابك حالياً.") });
-        return;
-      }
-      const parsed = accountOverviewSchema.safeParse(body);
-      if (!parsed.success) {
-        setState({ status: "error", message: "وصلت بيانات غير متوقعة من الخادم." });
-        return;
-      }
-      setState({ status: "ready", data: parsed.data });
-    } catch {
-      setState({ status: "error", message: "تعذّر الاتصال بالخادم، تحقق من الإنترنت." });
+      setState({
+        status: "error",
+        message: getApiErrorMessage(err, "تعذّر تحميل بيانات حسابك حالياً."),
+      });
     }
   }, [router]);
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requirePageRole } from "@/features/auth/server/guards";
-import { AccountView } from "@/modules/account/ui/AccountView";
+import { AccountView } from "@/features/account/ui/AccountView";
 
 export const dynamic = "force-dynamic";
 

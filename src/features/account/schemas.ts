@@ -1,6 +1,5 @@
 import { z } from "zod";
-
-/** Shared (client + server) validation for the neighbor account page. */
+import { PoolStatusSchema } from "@/features/pools/schemas";
 
 export const SYRIAN_MOBILE_RE = /^09\d{8}$/;
 
@@ -22,6 +21,11 @@ export const updateProfileSchema = z
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 
+export const updateProfileResponseSchema = z.object({
+  displayName: z.string().nullable(),
+  phone: z.string().nullable(),
+});
+
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, "أدخل كلمة المرور الحالية").max(128),
@@ -37,8 +41,6 @@ export const changePasswordSchema = z
   });
 
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
-
-export const POOL_STATUSES = ["OPEN", "LOCKED", "SHIPPING", "DELIVERED"] as const;
 
 export const accountOverviewSchema = z.object({
   profile: z.object({
@@ -63,7 +65,7 @@ export const accountOverviewSchema = z.object({
       title: z.string(),
       city: z.string(),
       neighborhood: z.string(),
-      status: z.enum(POOL_STATUSES),
+      status: PoolStatusSchema,
       claimedUnits: z.number(),
       maxUnits: z.number(),
       createdAt: z.string(),
