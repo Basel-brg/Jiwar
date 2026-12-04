@@ -1,6 +1,6 @@
 import "server-only";
 import type { NextResponse } from "next/server";
-import { requireAuth, setSessionCookie } from "@/lib/auth";
+import { requireAuth, setSessionCookie } from "@/features/auth/server/session";
 import {
   handleRouteError,
   jsonOk,

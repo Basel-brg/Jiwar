@@ -1,4 +1,4 @@
-import { authErrorResponse, requireAnyAuth } from "@/lib/auth";
+import { authErrorResponse, requireAnyAuth } from "@/features/auth/server/session";
 import { changePasswordSchema } from "@/modules/account/schemas";
 import { changeAccountPassword } from "@/modules/account/server/account";
 

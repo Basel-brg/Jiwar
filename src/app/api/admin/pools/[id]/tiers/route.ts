@@ -1,4 +1,4 @@
-import { requireAuth } from "@/lib/auth";
+import { requireAuth } from "@/features/auth/server/session";
 import { handleError, parseBody } from "@/modules/admin/server/http";
 import { tiersBodySchema } from "@/modules/admin/schemas";
 import { replaceTiers } from "@/modules/admin/server/pools";

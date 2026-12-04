@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { hashPassword, verifyPassword } from "@/lib/auth";
+import { hashPassword, verifyPassword } from "@/features/auth/server/session";
 import type { AccountOverview, ChangePasswordInput, UpdateProfileInput } from "@/modules/account/schemas";
 
 const RECENT_CREATED_POOLS = 5;

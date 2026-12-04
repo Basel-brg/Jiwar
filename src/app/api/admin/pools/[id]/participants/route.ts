@@ -1,4 +1,4 @@
-import { requireAuth } from "@/lib/auth";
+import { requireAuth } from "@/features/auth/server/session";
 import { handleError, jsonError } from "@/modules/admin/server/http";
 import { listParticipants } from "@/modules/admin/server/pools";
 

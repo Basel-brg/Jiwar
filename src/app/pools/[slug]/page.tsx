@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSessionUser } from "@/lib/auth";
+import { getSessionUser } from "@/features/auth/server/session";
 import { PoolDetailView } from "@/features/pools/ui/PoolDetailView";
 import { getPoolDetailBySlug } from "@/features/pools/server/service";
 

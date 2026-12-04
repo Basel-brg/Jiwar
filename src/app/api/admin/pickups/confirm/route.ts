@@ -1,4 +1,4 @@
-import { requireAuth } from "@/lib/auth";
+import { requireAuth } from "@/features/auth/server/session";
 import { handleError, parseBody } from "@/modules/admin/server/http";
 import { confirmPickupBodySchema } from "@/modules/admin/schemas";
 import { confirmPickup } from "@/modules/admin/server/pickups";

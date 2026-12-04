@@ -1,4 +1,4 @@
-import { requireAuth } from "@/lib/auth";
+import { requireAuth } from "@/features/auth/server/session";
 import { handleError, parseBody, parseQuery } from "@/modules/admin/server/http";
 import { createPoolBodySchema, poolListQuerySchema } from "@/modules/admin/schemas";
 import { createPool, listPools } from "@/modules/admin/server/pools";

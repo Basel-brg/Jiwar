@@ -1,5 +1,5 @@
 import "server-only";
-import type { SessionUser } from "@/lib/auth";
+import type { SessionUser } from "@/features/auth/server/session";
 import { ApiError, isPrismaCode } from "@/lib/http";
 import { generatePickupCode, maskPhone } from "@/lib/pickup-code";
 import { calculatePoolPricing } from "@/lib/pricing";

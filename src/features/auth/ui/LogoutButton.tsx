@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, LogOut } from "lucide-react";
+import { logoutSessionApi } from "./auth-client";
 
 export function LogoutButton({ className }: { className?: string }) {
   const router = useRouter();
@@ -12,7 +13,7 @@ export function LogoutButton({ className }: { className?: string }) {
     if (pending) return;
     setPending(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await logoutSessionApi().catch(() => undefined);
     } finally {
       router.push("/login");
       router.refresh();

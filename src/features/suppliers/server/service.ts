@@ -1,5 +1,5 @@
 import "server-only";
-import { hashPassword } from "@/lib/auth";
+import { hashPassword } from "@/features/auth/server/session";
 import { ApiError, isPrismaCode, zodFieldErrors } from "@/lib/http";
 import { normalizeArabicToken } from "@/lib/location";
 import { maskPhone } from "@/lib/pickup-code";

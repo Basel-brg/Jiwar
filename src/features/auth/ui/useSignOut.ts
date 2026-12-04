@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { getFirebaseClientAuth } from "@/lib/firebase-client";
+import { logoutSessionApi } from "./auth-client";
 
 /** Signs out of Firebase (if used) and clears the Jiwar session cookie, then returns home. */
 export function useSignOut(onSignedOut?: () => void) {
@@ -18,7 +19,7 @@ export function useSignOut(onSignedOut?: () => void) {
       if (fbAuth !== null) {
         await signOut(fbAuth).catch(() => undefined);
       }
-      await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+      await logoutSessionApi().catch(() => undefined);
       onSignedOut?.();
       router.push("/");
       router.refresh();

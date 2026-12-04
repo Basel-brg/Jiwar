@@ -1,4 +1,4 @@
-import { requireAuth } from "@/lib/auth";
+import { requireAuth } from "@/features/auth/server/session";
 import { handleError, parseBody } from "@/modules/admin/server/http";
 import { statusBodySchema } from "@/modules/admin/schemas";
 import { changePoolStatus } from "@/modules/admin/server/pools";

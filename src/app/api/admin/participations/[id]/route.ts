@@ -1,4 +1,4 @@
-import { requireAuth } from "@/lib/auth";
+import { requireAuth } from "@/features/auth/server/session";
 import { handleError } from "@/modules/admin/server/http";
 import { cancelParticipation } from "@/modules/admin/server/pickups";
 

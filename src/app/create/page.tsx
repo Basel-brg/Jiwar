@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/auth";
+import { requirePageAnyAuth } from "@/features/auth/server/guards";
 import {
   CreatePoolFlow,
   CreatePoolFlowSkeleton,
@@ -16,10 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CreatePoolPage() {
-  const session = await getSessionUser();
-  if (session === null) {
-    redirect("/login?redirect=/create");
-  }
+  await requirePageAnyAuth("/create");
 
   return (
     <Suspense fallback={<CreatePoolFlowSkeleton />}>

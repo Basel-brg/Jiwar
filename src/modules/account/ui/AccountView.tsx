@@ -21,7 +21,7 @@ import {
 } from "@/modules/account/schemas";
 import { ToastView, useToast } from "@/components/ui";
 import { STATUS_LABELS } from "@/features/pools/schemas";
-import { useSignOut } from "@/modules/account/ui/useSignOut";
+import { useSignOut } from "@/features/auth/ui/useSignOut";
 import type { PoolStatus } from "@/types/contracts";
 
 type LoadState =

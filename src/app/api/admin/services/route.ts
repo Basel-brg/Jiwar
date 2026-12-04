@@ -1,4 +1,4 @@
-import { requireAuth } from "@/lib/auth";
+import { requireAuth } from "@/features/auth/server/session";
 import { handleError, parseQuery } from "@/modules/admin/server/http";
 import { servicesQuerySchema } from "@/modules/admin/schemas";
 import { listActiveServices } from "@/modules/admin/server/pools";

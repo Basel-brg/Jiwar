@@ -1,4 +1,4 @@
-import { authErrorResponse, requireAnyAuth } from "@/lib/auth";
+import { authErrorResponse, requireAnyAuth } from "@/features/auth/server/session";
 import { updateProfileSchema } from "@/modules/account/schemas";
 import { getAccountOverview, updateAccountProfile } from "@/modules/account/server/account";
 

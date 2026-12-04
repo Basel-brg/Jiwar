@@ -1,4 +1,4 @@
-import { requireAuth } from "@/lib/auth";
+import { requireAuth } from "@/features/auth/server/session";
 import { handleError, jsonError, parseQuery } from "@/modules/admin/server/http";
 import { pickupLookupQuerySchema } from "@/modules/admin/schemas";
 import { lookupPickup } from "@/modules/admin/server/pickups";

@@ -8,11 +8,17 @@ import {
   signInWithPopup,
 } from "firebase/auth";
 import { Loader2, LogIn, UserPlus } from "lucide-react";
+import { ApiClientError, getApiErrorMessage } from "@/lib/api-client";
 import {
   createGoogleProvider,
   getFirebaseClientAuth,
   isFirebaseClientConfigured,
 } from "@/lib/firebase-client";
+import {
+  exchangeFirebaseTokenApi,
+  loginWithPasswordApi,
+  registerUserApi,
+} from "./auth-client";
 
 const inputClass =
   "w-full rounded-xl border border-border bg-canvas px-3.5 py-2.5 text-sm text-ink focus-visible:border-brand disabled:opacity-60";
@@ -74,37 +80,22 @@ export function LoginForm({
     idToken: string,
     extra?: { displayName?: string; phone?: string }
   ): Promise<void> {
-    const payload: Record<string, string> = { idToken };
-    if (extra?.displayName && extra.displayName.trim().length >= 2) {
-      payload.displayName = extra.displayName.trim();
+    try {
+      const data = await exchangeFirebaseTokenApi({
+        idToken,
+        ...(extra?.displayName && extra.displayName.trim().length >= 2
+          ? { displayName: extra.displayName.trim() }
+          : {}),
+        ...(extra?.phone && extra.phone.trim().length > 0
+          ? { phone: extra.phone.trim() }
+          : {}),
+        ...(redirect !== undefined ? { redirect } : {}),
+      });
+      router.push(data.redirectTo);
+      router.refresh();
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, "تعذّر التحقق من الجلسة."));
     }
-    if (extra?.phone && extra.phone.trim().length > 0) {
-      payload.phone = extra.phone.trim();
-    }
-    if (redirect !== undefined) {
-      payload.redirect = redirect;
-    }
-
-    const res = await fetch("/api/auth/firebase", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data: unknown = await res.json().catch(() => null);
-    if (!res.ok) {
-      setError(
-        isRecord(data) && typeof data.error === "string"
-          ? data.error
-          : "تعذّر التحقق من الجلسة."
-      );
-      return;
-    }
-    const redirectTo =
-      isRecord(data) && typeof data.redirectTo === "string"
-        ? data.redirectTo
-        : "/suppliers";
-    router.push(redirectTo);
-    router.refresh();
   }
 
   async function onGoogleClick() {
@@ -166,72 +157,43 @@ export function LoginForm({
           }
         }
 
-        const res = await fetch("/api/auth/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            displayName: displayName.trim(),
-            email: email.trim(),
-            phone: cleanPhone,
-            password,
-            ...(redirect === undefined ? {} : { redirect }),
-          }),
+        const data = await registerUserApi({
+          displayName: displayName.trim(),
+          email: email.trim(),
+          phone: cleanPhone,
+          password,
+          ...(redirect === undefined ? {} : { redirect }),
         });
-        const data: unknown = await res.json().catch(() => null);
-        if (!res.ok) {
-          setError(
-            isRecord(data) && typeof data.error === "string"
-              ? data.error
-              : "تعذّر إنشاء الحساب."
-          );
-          return;
-        }
-        const redirectTo =
-          isRecord(data) && typeof data.redirectTo === "string"
-            ? data.redirectTo
-            : "/suppliers";
-        router.push(redirectTo);
+        router.push(data.redirectTo);
         router.refresh();
         return;
       }
 
       // Login mode: try local Argon2id account first (Admin / Supplier / local User).
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
+      try {
+        const data = await loginWithPasswordApi(
           redirect === undefined ? { email, password } : { email, password, redirect }
-        ),
-      });
-      const data: unknown = await res.json().catch(() => null);
-      if (res.ok) {
-        const redirectTo =
-          isRecord(data) && typeof data.redirectTo === "string" ? data.redirectTo : "/suppliers";
-        router.push(redirectTo);
+        );
+        router.push(data.redirectTo);
         router.refresh();
         return;
-      }
-
-      // If local password login failed with 401 and Firebase Auth is configured, try Firebase Email/Password.
-      const auth = getFirebaseClientAuth();
-      if (res.status === 401 && auth !== null) {
-        try {
-          const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-          const idToken = await cred.user.getIdToken();
-          await exchangeFirebaseToken(idToken);
-          return;
-        } catch {
-          // Keep original error message below.
+      } catch (loginErr: unknown) {
+        // If local password login failed with 401 and Firebase Auth is configured, try Firebase Email/Password.
+        const auth = getFirebaseClientAuth();
+        if (loginErr instanceof ApiClientError && loginErr.status === 401 && auth !== null) {
+          try {
+            const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+            const idToken = await cred.user.getIdToken();
+            await exchangeFirebaseToken(idToken);
+            return;
+          } catch {
+            // Keep original error message below.
+          }
         }
+        setError(getApiErrorMessage(loginErr, "البريد الإلكتروني أو كلمة المرور غير صحيحة"));
       }
-
-      setError(
-        isRecord(data) && typeof data.error === "string"
-          ? data.error
-          : "البريد الإلكتروني أو كلمة المرور غير صحيحة"
-      );
-    } catch {
-      setError("تعذّر الاتصال بالخادم. حاول مجدداً.");
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, "تعذّر الاتصال بالخادم. حاول مجدداً."));
     } finally {
       setPending(false);
     }

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BadgeCheck, ExternalLink, FileText, Ban, RotateCcw, ShieldCheck, XCircle } from "lucide-react";
-import { DOC_TYPE_LABELS } from "@/modules/supplier/schemas";
+import { DOC_TYPE_LABELS } from "@/features/suppliers/schemas";
 import type { SupplierDetail, SupplierListItem, SupplierStatusValue } from "@/modules/admin/types";
 import {
   ConfirmDialog,

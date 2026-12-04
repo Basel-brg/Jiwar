@@ -5,8 +5,8 @@ import argon2 from "argon2";
 import { z } from "zod";
 import { getServerEnv } from "@/lib/env";
 import { ApiError } from "@/lib/http";
-import { prisma } from "@/lib/prisma";
 import type { SupplierVerificationStatus } from "@/types/contracts";
+import { findSessionAccountUserById } from "./repository";
 
 /**
  * Jiwar session auth.
@@ -26,7 +26,12 @@ function getSecret(): string {
 // ---------- Passwords ----------
 
 export async function hashPassword(plain: string): Promise<string> {
-  return argon2.hash(plain, { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 });
+  return argon2.hash(plain, {
+    type: argon2.argon2id,
+    memoryCost: 19456,
+    timeCost: 2,
+    parallelism: 1,
+  });
 }
 
 export async function verifyPassword(hash: string, plain: string): Promise<boolean> {
@@ -126,17 +131,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const userId = readSessionToken(store.get(SESSION_COOKIE)?.value);
   if (userId === null) return null;
 
-  const user = await prisma.accountUser.findUnique({
-    where: { id: userId },
-    select: {
-      id: true,
-      email: true,
-      displayName: true,
-      phone: true,
-      role: true,
-      supplier: { select: { id: true, verificationStatus: true, contactName: true, phone: true } },
-    },
-  });
+  const user = await findSessionAccountUserById(userId);
   if (user === null) return null;
 
   if (user.role === "USER") {
@@ -197,10 +192,7 @@ export async function requireAnyAuth(): Promise<SessionUser> {
   return session;
 }
 
-/**
- * Guard for Route Handlers. Throws AuthError(401|403); catch it with `authErrorResponse`.
- *   const session = await requireAuth({ role: "SUPPLIER", approvedOnly: true });
- */
+/** Guard for Route Handlers. Throws AuthError(401|403), handled by handleRouteError. */
 export async function requireAuth(opts: { role: "ADMIN" }): Promise<Extract<SessionUser, { role: "ADMIN" }>>;
 export async function requireAuth(opts: { role: "USER" }): Promise<Extract<SessionUser, { role: "USER" }>>;
 export async function requireAuth(opts: {
@@ -211,13 +203,17 @@ export async function requireAuth(opts: RequireOptions): Promise<SessionUser> {
   const session = await getSessionUser();
   if (session === null) throw new AuthError(401, "UNAUTHENTICATED");
   if (session.role !== opts.role) throw new AuthError(403, "FORBIDDEN_ROLE");
-  if (opts.role === "SUPPLIER" && opts.approvedOnly === true && session.supplierStatus !== "APPROVED") {
+  if (
+    opts.role === "SUPPLIER" &&
+    opts.approvedOnly === true &&
+    session.supplierStatus !== "APPROVED"
+  ) {
     throw new AuthError(403, "SUPPLIER_NOT_APPROVED");
   }
   return session;
 }
 
-/** Converts AuthError into a JSON Response; returns null for any other error. */
+/** Legacy helper for un-migrated modules; removed once admin/account use handleRouteError. */
 export function authErrorResponse(error: unknown): Response | null {
   if (error instanceof AuthError) {
     return Response.json({ error: error.code }, { status: error.status });

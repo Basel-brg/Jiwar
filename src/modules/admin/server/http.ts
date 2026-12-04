@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { authErrorResponse } from "@/lib/auth";
+import { authErrorResponse } from "@/features/auth/server/session";
 
 export function jsonError(
   status: number,

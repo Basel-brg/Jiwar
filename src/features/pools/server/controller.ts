@@ -1,6 +1,6 @@
 import "server-only";
 import type { NextResponse } from "next/server";
-import { AuthError, requireAnyAuth } from "@/lib/auth";
+import { AuthError, requireAnyAuth } from "@/features/auth/server/session";
 import {
   ApiError,
   handleRouteError,

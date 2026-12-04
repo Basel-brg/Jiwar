@@ -1,4 +1,4 @@
-import { requireAuth } from "@/lib/auth";
+import { requireAuth } from "@/features/auth/server/session";
 import { handleError, parseBody } from "@/modules/admin/server/http";
 import { verificationBodySchema } from "@/modules/admin/schemas";
 import { applyVerification } from "@/modules/admin/server/suppliers";

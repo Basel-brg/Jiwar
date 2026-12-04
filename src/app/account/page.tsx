@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/auth";
+import { requirePageRole } from "@/features/auth/server/guards";
 import { AccountView } from "@/modules/account/ui/AccountView";
 
 export const dynamic = "force-dynamic";
@@ -11,16 +10,6 @@ export const metadata: Metadata = {
 };
 
 export default async function AccountPage() {
-  const session = await getSessionUser();
-  if (session === null) {
-    redirect("/login?redirect=/account");
-  }
-  // Suppliers and admins have their own portals; only neighbors see the account page.
-  if (session.role === "SUPPLIER") {
-    redirect("/supplier");
-  }
-  if (session.role === "ADMIN") {
-    redirect("/admin");
-  }
+  await requirePageRole("USER", "/account");
   return <AccountView />;
 }
