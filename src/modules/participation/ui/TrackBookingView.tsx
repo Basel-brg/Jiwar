@@ -36,7 +36,7 @@ import {
 import {
   PoolStatusTimeline,
   formatArabicTimestamp,
-} from "@/modules/participation/ui/PoolStatusTimeline";
+} from "@/features/participation/ui/PoolStatusTimeline";
 
 export function TrackBookingSkeleton() {
   return (

@@ -20,7 +20,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { formatUsdFromCents } from "@/lib/pricing";
-import { SameNeighborhoodAlertCard } from "@/modules/participation/ui/SameNeighborhoodAlertCard";
+import { SameNeighborhoodAlertCard } from "@/features/participation/ui/SameNeighborhoodAlertCard";
 import {
   CATEGORY_LABELS,
   CreatePoolInputSchema,

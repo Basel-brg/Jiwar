@@ -1,9 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, CalendarClock, Lock, MapPin, Truck } from "lucide-react";
-import { listPools } from "@/modules/pools/server/queries";
+import { listPools } from "@/features/pools/server/service";
 import { formatUsdFromCents } from "@/lib/pricing";
-import { STATUS_LABELS } from "@/modules/pools/ui/public-api";
+import { STATUS_LABELS } from "@/features/pools/schemas";
 
 export async function AwaitingDeliveryPoolsSection() {
   const [lockedPools, shippingPools] = await Promise.all([

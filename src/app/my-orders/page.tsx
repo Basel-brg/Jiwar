@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
-import { MyOrdersView } from "@/modules/participation/ui/MyOrdersView";
+import { MyOrdersView } from "@/features/participation/ui/MyOrdersView";
 
 export const dynamic = "force-dynamic";
 

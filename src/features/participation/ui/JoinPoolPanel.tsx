@@ -15,13 +15,12 @@ import {
   UserCheck,
 } from "lucide-react";
 import { calculatePoolPricing, formatUsdFromCents } from "@/lib/pricing";
+import { STATUS_LABELS, type PoolDetailViewContract } from "@/features/pools/schemas";
 import {
   JoinPoolInputSchema,
-  STATUS_LABELS,
-  submitJoinPool,
   type JoinPoolResult,
-  type PoolDetailViewContract,
-} from "@/modules/pools/ui/public-api";
+} from "@/features/participation/schemas";
+import { submitJoinPool } from "@/features/participation/ui/participation-client";
 
 interface JoinPoolPanelProps {
   pool: PoolDetailViewContract;

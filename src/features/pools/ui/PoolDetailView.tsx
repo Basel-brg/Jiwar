@@ -15,12 +15,12 @@ import {
   Users,
 } from "lucide-react";
 import { LivePriceDropRing } from "@/features/pools/ui/LivePriceDropRing";
-import { JoinPoolPanel } from "@/modules/participation/ui/JoinPoolPanel";
-import { NeighborhoodPickupPass } from "@/modules/participation/ui/NeighborhoodPickupPass";
+import { JoinPoolPanel } from "@/features/participation/ui/JoinPoolPanel";
+import { NeighborhoodPickupPass } from "@/features/participation/ui/NeighborhoodPickupPass";
 import {
   PoolStatusTimeline,
   formatArabicTimestamp,
-} from "@/modules/participation/ui/PoolStatusTimeline";
+} from "@/features/participation/ui/PoolStatusTimeline";
 import {
   CATEGORY_LABELS,
   STATUS_LABELS,
@@ -30,7 +30,7 @@ import { fetchPoolDetailBySlug } from "@/features/pools/ui/pools-client";
 import type {
   JoinPoolResult,
   PickupPassReceipt,
-} from "@/modules/pools/ui/public-api";
+} from "@/features/participation/schemas";
 import type { PoolStatus } from "@/types/contracts";
 
 interface PoolViewer {

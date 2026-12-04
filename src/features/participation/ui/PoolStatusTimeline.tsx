@@ -9,7 +9,7 @@ import {
 import {
   STATUS_LABELS,
   type PoolStatusLogView,
-} from "@/modules/pools/ui/public-api";
+} from "@/features/pools/schemas";
 import type { PoolStatus } from "@/types/contracts";
 
 interface TimelineStepDefinition {

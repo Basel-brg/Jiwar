@@ -19,70 +19,16 @@ import {
   Truck,
   Users,
 } from "lucide-react";
+import { ApiClientError, getApiErrorMessage } from "@/lib/api-client";
 import { formatUsdFromCents } from "@/lib/pricing";
 import {
   CATEGORY_LABELS,
   STATUS_LABELS,
-} from "@/modules/pools/ui/public-api";
-import { formatArabicTimestamp } from "@/modules/participation/ui/PoolStatusTimeline";
-import type { PoolCategory, PoolStatus } from "@/types/contracts";
-
-interface StatusLogEntry {
-  id: string;
-  fromStatus: PoolStatus | null;
-  toStatus: PoolStatus;
-  note: string;
-  createdAt: string;
-}
-
-interface OrderPoolInfo {
-  id: string;
-  slug: string;
-  title: string;
-  category: PoolCategory;
-  unitLabel: string;
-  city: string;
-  neighborhood: string;
-  pickupPoint: string;
-  pickupWindow: string | null;
-  imageUrl: string;
-  maxUnits: number;
-  claimedUnits: number;
-  status: PoolStatus;
-  expiresAt: string;
-  supplierName: string;
-  statusLogs: StatusLogEntry[];
-}
-
-interface UserParticipationOrder {
-  id: string;
-  neighborName: string;
-  units: number;
-  pickupCode: string;
-  isPickedUp: boolean;
-  pickedUpAt: string | null;
-  createdAt: string;
-  unitPriceCents: number;
-  totalPriceCents: number;
-  pool: OrderPoolInfo;
-}
-
-interface CreatedPoolOrder extends OrderPoolInfo {
-  createdAt: string;
-  activePriceCents: number;
-}
-
-interface MyOrdersPayload {
-  user: {
-    userId: string;
-    email: string;
-    displayName: string | null;
-    phone: string | null;
-    role: "USER" | "SUPPLIER" | "ADMIN";
-  };
-  participations: UserParticipationOrder[];
-  createdPools: CreatedPoolOrder[];
-}
+} from "@/features/pools/schemas";
+import type { MyOrdersPayload } from "@/features/participation/schemas";
+import { fetchMyOrders } from "@/features/participation/ui/participation-client";
+import { formatArabicTimestamp } from "@/features/participation/ui/PoolStatusTimeline";
+import type { PoolStatus } from "@/types/contracts";
 
 type OrdersTab = "awaiting_delivery" | "all" | "open" | "delivered" | "created";
 
@@ -180,22 +126,14 @@ export function MyOrdersView() {
     setIsLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/my-orders", { cache: "no-store" });
-      if (res.status === 401) {
+      const payload = await fetchMyOrders();
+      setData(payload);
+    } catch (err) {
+      if (err instanceof ApiClientError && err.status === 401) {
         router.replace("/login?redirect=/my-orders");
         return;
       }
-      if (!res.ok) {
-        throw new Error("تعذّر تحميل حجوزاتك وحالة التوصيل حالياً.");
-      }
-      const payload = (await res.json()) as MyOrdersPayload;
-      setData(payload);
-    } catch (err) {
-      setError(
-        err instanceof Error && err.message.length > 0
-          ? err.message
-          : "حدث خطأ غير متوقع أثناء تحميل طلباتك."
-      );
+      setError(getApiErrorMessage(err, "تعذّر تحميل حجوزاتك وحالة التوصيل حالياً."));
     } finally {
       setIsLoading(false);
     }

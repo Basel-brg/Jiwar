@@ -15,10 +15,8 @@ import {
 } from "lucide-react";
 import { formatUsdFromCents } from "@/lib/pricing";
 import { JiwarLogo } from "@/components/brand/JiwarLogo";
-import {
-  STATUS_LABELS,
-  type PickupPassReceipt,
-} from "@/modules/pools/ui/public-api";
+import { STATUS_LABELS } from "@/features/pools/schemas";
+import type { PickupPassReceipt } from "@/features/participation/schemas";
 
 interface NeighborhoodPickupPassProps {
   receipt: PickupPassReceipt;

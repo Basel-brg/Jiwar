@@ -4,7 +4,7 @@ import {
   TrackBookingSkeleton,
   TrackBookingView,
 } from "@/modules/participation/ui/TrackBookingView";
-import { AwaitingDeliveryPoolsSection } from "@/modules/participation/ui/AwaitingDeliveryPoolsSection";
+import { AwaitingDeliveryPoolsSection } from "@/features/participation/ui/AwaitingDeliveryPoolsSection";
 
 export const dynamic = "force-dynamic";
 

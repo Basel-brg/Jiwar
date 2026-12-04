@@ -10,7 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { formatUsdFromCents } from "@/lib/pricing";
-import { CATEGORY_LABELS } from "@/modules/pools/ui/public-api";
+import { CATEGORY_LABELS } from "@/features/pools/schemas";
 import type { PoolSummaryCardContract } from "@/types/contracts";
 
 export interface SameNeighborhoodAlertCardProps {
