@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/auth";
-import { LogoutButton } from "@/modules/supplier/ui/LogoutButton";
-import { getSupplierProfile } from "@/modules/supplier/portal/server/queries";
-import { StatusPanel } from "@/modules/supplier/portal/ui/StatusPanel";
-import { ServicesTab } from "@/modules/supplier/portal/ui/ServicesTab";
-import { PoolsTab } from "@/modules/supplier/portal/ui/PoolsTab";
+import { requirePageRole } from "@/features/auth/server/guards";
+import { LogoutButton } from "@/features/auth/ui/LogoutButton";
+import { getSupplierProfile } from "@/features/suppliers/server/service";
+import { StatusPanel } from "@/features/suppliers/ui/portal/StatusPanel";
+import { ServicesTab } from "@/features/suppliers/ui/portal/ServicesTab";
+import { PoolsTab } from "@/features/suppliers/ui/portal/PoolsTab";
 
 export const metadata: Metadata = { title: "لوحة المورّد" };
 export const dynamic = "force-dynamic";
@@ -23,10 +23,7 @@ export default async function SupplierPage({
 }: {
   searchParams: Promise<{ tab?: string | string[] }>;
 }) {
-  const session = await getSessionUser();
-  if (session === null) redirect("/login?redirect=/supplier");
-  if (session.role === "ADMIN") redirect("/admin");
-  if (session.role !== "SUPPLIER") redirect("/my-orders");
+  const session = await requirePageRole("SUPPLIER", "/supplier");
 
   const profile = await getSupplierProfile(session.supplierId);
   if (profile === null) redirect("/login?redirect=/supplier");

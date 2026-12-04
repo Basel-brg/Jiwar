@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { HomeShowcase } from "@/modules/pools/ui/HomeShowcase";
-import { PoolCardSkeleton } from "@/modules/pools/ui/PoolCard";
+import { HomeShowcase } from "@/features/pools/ui/HomeShowcase";
+import { PoolCardSkeleton } from "@/features/pools/ui/PoolCard";
 
 export const metadata: Metadata = {
   title: "حملات الأحياء المفتوحة",

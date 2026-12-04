@@ -3,15 +3,15 @@ import type { Metadata } from "next";
 import {
   TrackBookingSkeleton,
   TrackBookingView,
-} from "@/modules/participation/ui/TrackBookingView";
-import { AwaitingDeliveryPoolsSection } from "@/modules/participation/ui/AwaitingDeliveryPoolsSection";
+} from "@/features/track/ui/TrackBookingView";
+import { AwaitingDeliveryPoolsSection } from "@/features/participation/ui/AwaitingDeliveryPoolsSection";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "تتبع كود الاستلام والتجمعات المكتملة",
   description:
-    "تتبّع حالة حجزك في جمعية الحي عبر كود الاستلام JW-XXXX، واستعرض التجمّعات المكتملة في انتظار التوصيل.",
+    "تتبّع حالة حجزك في جمعية الحي عبر كود الاستلام JW-XXXXXXXX، واستعرض التجمّعات المكتملة في انتظار التوصيل.",
 };
 
 function TrackPageFallback() {

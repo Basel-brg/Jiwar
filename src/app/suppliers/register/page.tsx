@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/auth";
-import { SupplierRegisterForm } from "@/modules/supplier/ui/SupplierRegisterForm";
+import { getSessionUser } from "@/features/auth/server/session";
+import { SupplierRegisterForm } from "@/features/suppliers/ui/register/SupplierRegisterForm";
 import { JiwarLogo } from "@/components/brand/JiwarLogo";
 
 export const metadata: Metadata = {

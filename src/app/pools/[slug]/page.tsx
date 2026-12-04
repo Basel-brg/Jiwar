@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { getSessionUser } from "@/lib/auth";
-import { PoolDetailView } from "@/modules/pools/ui/PoolDetailView";
-import { getPoolDetailBySlug } from "@/modules/pools/server/queries";
+import { getSessionUser } from "@/features/auth/server/session";
+import { PoolDetailView } from "@/features/pools/ui/PoolDetailView";
+import { getPoolDetailBySlug } from "@/features/pools/server/service";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +45,7 @@ export default async function PoolDetailPage({ params }: PoolPageProps) {
       slug={slug}
       viewer={{
         isAuthenticated: session !== null,
+        role: session?.role ?? null,
         displayName: session?.displayName ?? null,
         phone: session?.phone ?? null,
       }}

@@ -2,7 +2,7 @@ export type UserRole = "SUPPLIER" | "ADMIN";
 
 export type PoolCategory = "SOLAR" | "FUEL" | "GROCERIES" | "UNIVERSITY";
 
-export type PoolStatus = "OPEN" | "LOCKED" | "SHIPPING" | "DELIVERED";
+export type PoolStatus = "OPEN" | "LOCKED" | "SHIPPING" | "DELIVERED" | "EXPIRED";
 
 export type SupplierVerificationStatus =
   | "PENDING"
