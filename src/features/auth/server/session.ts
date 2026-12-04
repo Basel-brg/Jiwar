@@ -212,11 +212,3 @@ export async function requireAuth(opts: RequireOptions): Promise<SessionUser> {
   }
   return session;
 }
-
-/** Legacy helper for un-migrated modules; removed once admin/account use handleRouteError. */
-export function authErrorResponse(error: unknown): Response | null {
-  if (error instanceof AuthError) {
-    return Response.json({ error: error.code }, { status: error.status });
-  }
-  return null;
-}

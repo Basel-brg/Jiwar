@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { requirePageRole } from "@/features/auth/server/guards";
-import { prisma } from "@/lib/prisma";
-import { getOverview } from "@/modules/admin/server/overview";
-import { ADMIN_TABS, AdminTabs, type AdminTabId } from "@/modules/admin/ui/AdminTabs";
-import { OverviewPanel } from "@/modules/admin/ui/OverviewPanel";
-import { SuppliersPanel } from "@/modules/admin/ui/SuppliersPanel";
-import { PoolsPanel } from "@/modules/admin/ui/PoolsPanel";
-import { PickupsPanel } from "@/modules/admin/ui/PickupsPanel";
+import {
+  getOverview,
+  getPendingSuppliersCount,
+} from "@/features/admin/server/service";
+import { ADMIN_TABS, AdminTabs, type AdminTabId } from "@/features/admin/ui/AdminTabs";
+import { OverviewPanel } from "@/features/admin/ui/OverviewPanel";
+import { SuppliersPanel } from "@/features/admin/ui/SuppliersPanel";
+import { PoolsPanel } from "@/features/admin/ui/PoolsPanel";
+import { PickupsPanel } from "@/features/admin/ui/PickupsPanel";
 import { LogoutButton } from "@/features/auth/ui/LogoutButton";
 
 export const metadata: Metadata = { title: "لوحة الإدارة" };
@@ -34,7 +36,7 @@ export default async function AdminPage({
   const tab = resolveTab(first(sp.tab));
 
   const [pendingCount, overview] = await Promise.all([
-    prisma.supplier.count({ where: { verificationStatus: "PENDING" } }),
+    getPendingSuppliersCount(),
     tab === "overview" ? getOverview() : Promise.resolve(null),
   ]);
 
