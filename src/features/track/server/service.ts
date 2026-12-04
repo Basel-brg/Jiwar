@@ -1,60 +1,32 @@
 import "server-only";
-import { prisma } from "@/lib/prisma";
+import { ApiError } from "@/lib/http";
+import { isValidPickupCode, maskPhone, normalizePickupCode } from "@/lib/pickup-code";
 import { calculatePoolPricing } from "@/lib/pricing";
-import { maskPhone } from "@/lib/pickup-code";
 import type { TrackLookupContract } from "@/types/contracts";
+import { findParticipationByPickupCode } from "./repository";
 
 export async function lookupTrackByPickupCode(
-  pickupCode: string
-): Promise<TrackLookupContract | null> {
-  const row = await prisma.participation.findUnique({
-    where: { pickupCode },
-    select: {
-      pickupCode: true,
-      neighborName: true,
-      phone: true,
-      units: true,
-      isPickedUp: true,
-      pickedUpAt: true,
-      createdAt: true,
-      pool: {
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          category: true,
-          unitLabel: true,
-          city: true,
-          neighborhood: true,
-          pickupPoint: true,
-          status: true,
-          claimedUnits: true,
-          maxUnits: true,
-          basePriceCents: true,
-          expiresAt: true,
-          supplier: { select: { companyName: true, verificationStatus: true } },
-          tiers: {
-            orderBy: { minUnits: "asc" },
-            select: { id: true, minUnits: true, priceCents: true },
-          },
-          statusLogs: {
-            orderBy: { createdAt: "asc" },
-            select: {
-              id: true,
-              fromStatus: true,
-              toStatus: true,
-              note: true,
-              actorRole: true,
-              createdAt: true,
-            },
-          },
-        },
-      },
-    },
-  });
+  rawCode: string
+): Promise<TrackLookupContract> {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(rawCode);
+  } catch {
+    throw new ApiError(400, "INVALID_PICKUP_CODE", "رمز الاستلام غير صالح");
+  }
 
+  const code = normalizePickupCode(decoded);
+  if (!isValidPickupCode(code)) {
+    throw new ApiError(
+      400,
+      "INVALID_PICKUP_CODE",
+      "رمز الاستلام غير صالح، الصيغة الصحيحة JW-1234"
+    );
+  }
+
+  const row = await findParticipationByPickupCode(code);
   if (row === null) {
-    return null;
+    throw new ApiError(404, "PICKUP_CODE_NOT_FOUND", "لم نجد طلباً بهذا الرمز");
   }
 
   const { pool } = row;

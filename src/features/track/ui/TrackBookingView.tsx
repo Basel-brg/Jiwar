@@ -28,11 +28,13 @@ import {
 import { formatUsdFromCents } from "@/lib/pricing";
 import {
   CATEGORY_LABELS,
-  PickupCodeQuerySchema,
   STATUS_LABELS,
-  fetchTrackingByPickupCode,
+} from "@/features/pools/schemas";
+import {
+  PickupCodeQuerySchema,
   type TrackBookingViewContract,
-} from "@/modules/pools/ui/public-api";
+} from "@/features/track/schemas";
+import { fetchTrackingByPickupCode } from "@/features/track/ui/track-client";
 import {
   PoolStatusTimeline,
   formatArabicTimestamp,

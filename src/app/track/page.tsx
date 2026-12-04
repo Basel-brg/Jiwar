@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import {
   TrackBookingSkeleton,
   TrackBookingView,
-} from "@/modules/participation/ui/TrackBookingView";
+} from "@/features/track/ui/TrackBookingView";
 import { AwaitingDeliveryPoolsSection } from "@/features/participation/ui/AwaitingDeliveryPoolsSection";
 
 export const dynamic = "force-dynamic";
