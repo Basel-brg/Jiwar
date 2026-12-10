@@ -39,6 +39,7 @@ enum PoolStatus {
   LOCKED
   SHIPPING
   DELIVERED
+  EXPIRED
 }
 
 model AccountUser {
@@ -48,6 +49,7 @@ model AccountUser {
   displayName    String?
   phone          String?
   role           UserRole
+  sessionVersion Int             @default(0)
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   supplier       Supplier?

@@ -46,7 +46,7 @@ const PoolSummaryCardSchema: z.ZodType<PoolSummaryCardContract> = z.object({
   basePriceCents: z.number(),
   maxUnits: z.number(),
   claimedUnits: z.number(),
-  status: z.enum(["OPEN", "LOCKED", "SHIPPING", "DELIVERED"]),
+  status: z.enum(["OPEN", "LOCKED", "SHIPPING", "DELIVERED", "EXPIRED"]),
   expiresAt: z.string(),
   tiers: z.array(PriceTierSchema),
   pricing: ComputedPricingSummarySchema,
@@ -91,6 +91,32 @@ export class ApiClientError extends Error {
     this.details = params.details;
     this.existingPool = params.existingPool;
   }
+}
+
+export function getApiFieldErrors(err: unknown): Record<string, string[]> {
+  if (!(err instanceof ApiClientError)) return {};
+  const details = err.details;
+  if (typeof details !== "object" || details === null || Array.isArray(details)) {
+    return {};
+  }
+  const out: Record<string, string[]> = {};
+  for (const [key, value] of Object.entries(details)) {
+    if (Array.isArray(value)) {
+      const msgs = value.filter((v): v is string => typeof v === "string");
+      if (msgs.length > 0) out[key] = msgs;
+    }
+  }
+  return out;
+}
+
+export function getApiErrorMessage(err: unknown, fallback = "حدث خطأ غير متوقع، حاول مجدداً"): string {
+  if (err instanceof ApiClientError && err.message.trim().length > 0) {
+    return err.message;
+  }
+  if (err instanceof Error && err.message.trim().length > 0) {
+    return err.message;
+  }
+  return fallback;
 }
 
 function parseJsonSafely(text: string): unknown {
@@ -269,6 +295,24 @@ export async function fetchWithSchema<T>(
   );
 }
 
+function buildBodyInit(
+  method: "POST" | "PUT" | "PATCH",
+  body: unknown,
+  init?: ApiRequestInit
+): ApiRequestInit {
+  const serialized = serializeRequestBody(body);
+  const headers = new Headers(init?.headers);
+  if (serialized.isJson && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  return {
+    ...init,
+    method,
+    headers,
+    body: serialized.body,
+  };
+}
+
 export function apiGet<T>(
   path: string,
   schema: z.ZodType<T>,
@@ -283,17 +327,16 @@ export function apiPost<T>(
   schema: z.ZodType<T>,
   init?: ApiRequestInit
 ): Promise<T> {
-  const serialized = serializeRequestBody(body);
-  const headers = new Headers(init?.headers);
-  if (serialized.isJson && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
-  return fetchWithSchema(path, schema, {
-    ...init,
-    method: "POST",
-    headers,
-    body: serialized.body,
-  });
+  return fetchWithSchema(path, schema, buildBodyInit("POST", body, init));
+}
+
+export function apiPut<T>(
+  path: string,
+  body: unknown,
+  schema: z.ZodType<T>,
+  init?: ApiRequestInit
+): Promise<T> {
+  return fetchWithSchema(path, schema, buildBodyInit("PUT", body, init));
 }
 
 export function apiPatch<T>(
@@ -302,17 +345,7 @@ export function apiPatch<T>(
   schema: z.ZodType<T>,
   init?: ApiRequestInit
 ): Promise<T> {
-  const serialized = serializeRequestBody(body);
-  const headers = new Headers(init?.headers);
-  if (serialized.isJson && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
-  return fetchWithSchema(path, schema, {
-    ...init,
-    method: "PATCH",
-    headers,
-    body: serialized.body,
-  });
+  return fetchWithSchema(path, schema, buildBodyInit("PATCH", body, init));
 }
 
 export function apiDelete<T>(
@@ -321,4 +354,20 @@ export function apiDelete<T>(
   init?: ApiRequestInit
 ): Promise<T> {
   return fetchWithSchema(path, schema, { ...init, method: "DELETE" });
+}
+
+export async function apiRequestVoid(
+  path: string,
+  options?: {
+    method?: "POST" | "PUT" | "PATCH" | "DELETE";
+    body?: unknown;
+    init?: ApiRequestInit;
+  }
+): Promise<void> {
+  const method = options?.method ?? "POST";
+  if (method === "DELETE") {
+    await requestJson(path, () => undefined, { ...options?.init, method: "DELETE" });
+    return;
+  }
+  await requestJson(path, () => undefined, buildBodyInit(method, options?.body, options?.init));
 }

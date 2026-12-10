@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/auth";
+import { requirePageAnyAuth, roleHome } from "@/features/auth/server/guards";
+import { NeighborOnlyNotice } from "@/components/ui";
 import {
   CreatePoolFlow,
   CreatePoolFlowSkeleton,
-} from "@/modules/pools/ui/CreatePoolFlow";
+} from "@/features/pools/ui/CreatePoolFlow";
 
 export const dynamic = "force-dynamic";
 
@@ -16,9 +16,19 @@ export const metadata: Metadata = {
 };
 
 export default async function CreatePoolPage() {
-  const session = await getSessionUser();
-  if (session === null) {
-    redirect("/login?redirect=/create");
+  const session = await requirePageAnyAuth("/create");
+
+  if (session.role !== "USER") {
+    return (
+      <div className="mx-auto w-full max-w-2xl px-4 py-16">
+        <NeighborOnlyNotice
+          title="فتح الجمعيات متاح لحسابات الجيران فقط"
+          body="حسابات الموردين والإدارة لا يمكنها فتح جمعيات الأحياء. استخدم لوحة حسابك لإدارة العروض والجمعيات، أو سجّل بحساب جار لفتح جمعية."
+          homeHref={roleHome(session.role)}
+          homeLabel="العودة إلى لوحتي"
+        />
+      </div>
+    );
   }
 
   return (

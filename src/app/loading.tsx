@@ -1,4 +1,4 @@
-import { PoolCardSkeleton } from "@/modules/pools/ui/PoolCard";
+import { PoolCardSkeleton } from "@/features/pools/ui/PoolCard";
 
 export default function HomeLoading() {
   return (

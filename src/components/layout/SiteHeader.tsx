@@ -15,7 +15,9 @@ import {
   X,
 } from "lucide-react";
 import { JiwarLogo } from "@/components/brand/JiwarLogo";
-import { useSignOut } from "@/modules/account/ui/useSignOut";
+import { fetchAuthMe } from "@/features/auth/ui/auth-client";
+import { useSignOut } from "@/features/auth/ui/useSignOut";
+import type { AuthMeUser } from "@/features/auth/schemas";
 
 interface NavDestination {
   href: string;
@@ -23,12 +25,7 @@ interface NavDestination {
   match: (pathname: string) => boolean;
 }
 
-interface HeaderSession {
-  userId: string;
-  email: string;
-  displayName: string | null;
-  role: "USER" | "SUPPLIER" | "ADMIN";
-}
+type HeaderSession = AuthMeUser;
 
 const PRIMARY_NAV_ITEMS: readonly NavDestination[] = [
   {
@@ -56,16 +53,6 @@ function isRouteActive(pathname: string, href: string): boolean {
     return pathname === "/suppliers";
   }
   return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-function isHeaderSession(value: unknown): value is HeaderSession {
-  if (typeof value !== "object" || value === null) return false;
-  const v = value as Record<string, unknown>;
-  return (
-    typeof v.userId === "string" &&
-    typeof v.email === "string" &&
-    (v.role === "USER" || v.role === "SUPPLIER" || v.role === "ADMIN")
-  );
 }
 
 function sessionLabel(session: HeaderSession): string {
@@ -211,17 +198,8 @@ export function SiteHeader() {
   const [session, setSession] = useState<HeaderSession | null>(null);
 
   const loadSession = useCallback(async () => {
-    try {
-      const res = await fetch("/api/auth/me", { cache: "no-store" });
-      if (!res.ok) {
-        setSession(null);
-        return;
-      }
-      const data: unknown = await res.json().catch(() => null);
-      setSession(isHeaderSession(data) ? data : null);
-    } catch {
-      setSession(null);
-    }
+    const me = await fetchAuthMe();
+    setSession(me);
   }, []);
 
   useEffect(() => {

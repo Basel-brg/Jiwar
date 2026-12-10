@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/auth";
-import { HomeShowcase } from "@/modules/pools/ui/HomeShowcase";
-import { PoolCardSkeleton } from "@/modules/pools/ui/PoolCard";
+import { getSessionUser } from "@/features/auth/server/session";
+import { roleHome } from "@/features/auth/server/guards";
+import { HomeShowcase } from "@/features/pools/ui/HomeShowcase";
+import { PoolCardSkeleton } from "@/features/pools/ui/PoolCard";
 
 function HomePageSuspenseFallback() {
   return (
@@ -54,15 +55,7 @@ export default async function HomePage() {
   // Guests stay on the landing. redirect() is intentionally outside try/catch.
   const session = await getSessionUser().catch(() => null);
   if (session !== null) {
-    if (session.role === "USER") {
-      redirect("/suppliers");
-    }
-    if (session.role === "SUPPLIER") {
-      redirect("/supplier");
-    }
-    if (session.role === "ADMIN") {
-      redirect("/admin");
-    }
+    redirect(roleHome(session.role));
   }
 
   return (

@@ -1,27 +1,24 @@
 import { randomInt } from "node:crypto";
+import { PICKUP_CODE_ALPHABET, PICKUP_CODE_LENGTH } from "./pickup-code-format";
 
-export const PICKUP_CODE_REGEX = /^JW-\d{4}$/;
+export {
+  PICKUP_CODE_ALPHABET,
+  PICKUP_CODE_LENGTH,
+  PICKUP_CODE_PLACEHOLDER,
+  PICKUP_CODE_REGEX,
+  isValidPickupCode,
+  normalizePickupCode,
+} from "./pickup-code-format";
 
 /**
- * Generates a cryptographically random 4-digit pickup code prefixed with JW-.
+ * Generates a cryptographically random pickup code: `JW-` + 8 chars from an unambiguous alphabet.
  */
 export function generatePickupCode(): string {
-  return `JW-${String(randomInt(1000, 10000))}`;
-}
-
-/**
- * Normalizes user-entered pickup codes (case-insensitive, auto-prefixing 4-digit inputs).
- */
-export function normalizePickupCode(raw: string): string {
-  const cleaned = raw.trim().toUpperCase();
-  if (/^\d{4}$/.test(cleaned)) {
-    return `JW-${cleaned}`;
+  let body = "";
+  for (let i = 0; i < PICKUP_CODE_LENGTH; i += 1) {
+    body += PICKUP_CODE_ALPHABET.charAt(randomInt(0, PICKUP_CODE_ALPHABET.length));
   }
-  return cleaned;
-}
-
-export function isValidPickupCode(code: string): boolean {
-  return PICKUP_CODE_REGEX.test(code);
+  return `JW-${body}`;
 }
 
 /**

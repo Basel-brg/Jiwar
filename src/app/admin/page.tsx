@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { getOverview } from "@/modules/admin/server/overview";
-import { ADMIN_TABS, AdminTabs, type AdminTabId } from "@/modules/admin/ui/AdminTabs";
-import { OverviewPanel } from "@/modules/admin/ui/OverviewPanel";
-import { SuppliersPanel } from "@/modules/admin/ui/SuppliersPanel";
-import { PoolsPanel } from "@/modules/admin/ui/PoolsPanel";
-import { PickupsPanel } from "@/modules/admin/ui/PickupsPanel";
-import { LogoutButton } from "@/modules/supplier/ui/LogoutButton";
+import { requirePageRole } from "@/features/auth/server/guards";
+import {
+  getOverview,
+  getPendingSuppliersCount,
+} from "@/features/admin/server/service";
+import { ADMIN_TABS, AdminTabs, type AdminTabId } from "@/features/admin/ui/AdminTabs";
+import { OverviewPanel } from "@/features/admin/ui/OverviewPanel";
+import { SuppliersPanel } from "@/features/admin/ui/SuppliersPanel";
+import { PoolsPanel } from "@/features/admin/ui/PoolsPanel";
+import { PickupsPanel } from "@/features/admin/ui/PickupsPanel";
+import { LogoutButton } from "@/features/auth/ui/LogoutButton";
 
 export const metadata: Metadata = { title: "لوحة الإدارة" };
 export const dynamic = "force-dynamic";
@@ -29,15 +30,13 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const session = await getSessionUser();
-  if (session === null) redirect("/login?redirect=/admin");
-  if (session.role === "SUPPLIER") redirect("/supplier");
+  const session = await requirePageRole("ADMIN", "/admin");
 
   const sp = await searchParams;
   const tab = resolveTab(first(sp.tab));
 
   const [pendingCount, overview] = await Promise.all([
-    prisma.supplier.count({ where: { verificationStatus: "PENDING" } }),
+    getPendingSuppliersCount(),
     tab === "overview" ? getOverview() : Promise.resolve(null),
   ]);
 

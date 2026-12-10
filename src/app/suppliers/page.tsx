@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SuppliersDirectory } from "@/modules/pools/ui/SuppliersDirectory";
+import { SuppliersDirectory } from "@/features/suppliers/ui/directory/SuppliersDirectory";
 
 export const metadata: Metadata = {
   title: "المورّدون الموثّقون وعروض الجملة",

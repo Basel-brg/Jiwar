@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/auth";
-import { LoginForm } from "@/modules/supplier/ui/LoginForm";
-import { safeRedirectPath } from "@/modules/supplier/schemas";
+import { getSessionUser } from "@/features/auth/server/session";
+import { roleHome } from "@/features/auth/server/guards";
+import { LoginForm } from "@/features/auth/ui/LoginForm";
+import { safeRedirectPath } from "@/features/auth/schemas";
 import { JiwarLogo } from "@/components/brand/JiwarLogo";
 
 export const dynamic = "force-dynamic";
@@ -21,13 +22,7 @@ export default async function LoginPage(props: {
 
   const session = await getSessionUser();
   if (session !== null) {
-    const home =
-      session.role === "ADMIN"
-        ? "/admin"
-        : session.role === "SUPPLIER"
-          ? "/supplier"
-          : "/suppliers";
-    redirect(target ?? home);
+    redirect(target ?? roleHome(session.role));
   }
 
   return (

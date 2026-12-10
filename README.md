@@ -50,8 +50,8 @@ flowchart TD
     Admin["JIWAR Admin (ADMIN)"]
 
     subgraph FirebaseHost["Firebase App Hosting (Cloud Run · Next.js 15 App Router)"]
-        PublicUI["Public Views: / · /pools/[slug] · /suppliers · /track"]
-        UserUI["User Views: /login · /create · /my-orders"]
+        PublicUI["Public Views: / · /pools · /pools/[slug] · /suppliers · /track"]
+        UserUI["User Portal: /login · /account · /create · /my-orders"]
         SupplierPortal["Supplier Portal: /suppliers/register · /supplier"]
         AdminPortal["Admin Control Panel: /admin"]
 
@@ -89,6 +89,7 @@ flowchart TD
 | Open a neighborhood pool (`/create` · `POST /api/pools`) | `None` (redirects to `/login`) | `Create` (subject to same-neighborhood check) | `Create` | `Create` | `All` |
 | Join a pool and issue pickup code (`POST /api/pools/[slug]/join`) | `None` (redirects to `/login`) | `Create` | `Create` | `Create` | `All` |
 | My Orders & awaiting-delivery pools (`/my-orders` · `/api/my-orders`) | `None` | `Own Only` | `Own Only` | `Own Only` | `Own Only` |
+| Manage personal account & password (`/account` · `/api/account*`) | `None` | `Own Only` | `Own Only` | `Own Only` | `Own Only` |
 | Track booking by pickup code (`/track?code=JW-XXXX`) | `Own Only` (by code only) | `Own Only` | `Own Only` | `Own Only` | `All` |
 | Register as supplier & upload KYC documents (`/suppliers/register`) | `Create` | `Create` | `Own Only` | `Own Only` | `All` |
 | Add & update wholesale services and tiers (`/supplier`) | `None` | `None` | `None` (locked until verified) | `Own Only` | `All` |
@@ -105,6 +106,7 @@ flowchart TD
 | `/api/auth/firebase` | `POST` | Public | Verify `Firebase ID Token` (Google / Email) and link identity via `(provider, externalSubject)` |
 | `/api/auth/register` · `/api/auth/login` | `POST` | Public | Register a user account or sign in with email and password (`Argon2id`) |
 | `/api/auth/me` · `/api/auth/logout` | `GET` / `POST` | Authenticated | Read current session or sign out and clear session cookie |
+| `/api/account` · `/api/account/password` | `GET` / `PATCH` | Authenticated | View and update account details (name and phone) and change password |
 | `/api/pools` | `GET` / `POST` | Public / Authenticated | List pools (`OPEN`, `LOCKED`, `SHIPPING`, `DELIVERED`) and create a new neighborhood pool (protected) |
 | `/api/pools/check-duplicate` | `GET` | Public | Check for an existing open pool in the same city and neighborhood |
 | `/api/pools/[slug]` · `/api/pools/[slug]/join` | `GET` / `POST` | Public / Authenticated | Fetch pool details and atomically join a pool while issuing a `JW-XXXX` pickup code (protected) |
@@ -137,7 +139,7 @@ flowchart TD
 ### Local Setup
 1. Clone the repository and install dependencies:
    ```bash
-   git clone https://github.com/Basel-brg/Jiwar.git
+   git clone [https://github.com/Basel-brg/Jiwar.git](https://github.com/Basel-brg/Jiwar.git)
    cd Jiwar
    npm install
    ```
@@ -170,7 +172,7 @@ flowchart TD
    ```
 
 ### Production Deployment (`Firebase App Hosting + Neon`)
-The project is configured for direct deployment via [`apphosting.yaml`](./apphosting.yaml) and [`firebase.json`](./firebase.json) targeting Firebase project `jiwar-sy-2026` (region `europe-west4`), with `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, and `AUTH_SECRET` stored in **Cloud Secret Manager**:
+The project is deployed and live on the official domain **[https://jiwaro.com](https://jiwaro.com)** via [`apphosting.yaml`](./apphosting.yaml) and [`firebase.json`](./firebase.json) targeting Firebase project `jiwar-sy-2026` (region `europe-west4`), backed by **Neon PostgreSQL** (seeded with 10 active pools, verified suppliers, and real images in `public/images/pools/`) with `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, and `AUTH_SECRET` stored in **Cloud Secret Manager**:
 ```bash
 npx -y firebase-tools@latest deploy --only apphosting --project jiwar-sy-2026
 ```

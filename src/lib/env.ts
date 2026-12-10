@@ -19,6 +19,11 @@ const ServerEnvSchema = z.object({
       "NEXT_PUBLIC_APP_URL must not end with /"
     )
     .default("http://localhost:3000"),
+  NEXT_PUBLIC_FIREBASE_PROJECT_ID: z
+    .string()
+    .trim()
+    .min(1)
+    .default("jiwar-sy-2026"),
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),
