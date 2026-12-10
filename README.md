@@ -1,12 +1,12 @@
-<div align="center" dir="rtl">
+<div align="center">
 
-<img src="./public/brand/jiwar-logo.svg" alt="جِوار · Jiwar Logo" width="280" />
+<img src="./public/brand/jiwar-logo.svg" alt="JIWAR (جِوار) Logo" width="280" />
 
-# جِوار · Jiwar
+# JIWAR (جِوار)
 
-**الجمعية الذكية للأحياء — منصة الشراء الجماعي الموثّقة قانونياً بتسعير الجملة اللحظي**
+**Smart Neighborhood Group Buying — Legally Verified Collective Purchasing with Real-Time Wholesale Pricing**
 
-**الرابط الحيّ (Live Demo):** [jiwaro.com](https://jiwaro.com)
+**Live Demo:** [jiwaro.com](https://jiwaro.com)
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-jiwaro.com-1B4D3E?style=flat-square&logo=firebase)](https://jiwaro.com)
 [![Next.js 15](https://img.shields.io/badge/Next.js_15-App_Router-16241E?style=flat-square&logo=next.js)](https://nextjs.org/)
@@ -19,59 +19,59 @@
 
 ---
 
-## 1. المشكلة والحل (`Problem & Solution`)
+## 1. Problem & Solution
 
-### المشكلة الواقعية
-يواجه سكان الأحياء السكنية وطلاب الجامعات في سوريا ارتفاعاً حاداً في أسعار السلع الأساسية بالمفرّق (**بطاريات ومستلزمات الطاقة الشمسية، مازوت التدفئة، مونة البيت، واللوازم الجامعية**)، بينما يظل الشراء بسعر الجملة خارج قدرة الأسرة الواحدة. في المقابل، تتم محاولات التجميع الحالية عبر مجموعات واتساب وفيسبوك بطريقة فوضوية تفتقر إلى **التوثيق القانوني للمورّد، شفافية التسعير، جدية الحجوزات، ومنع تشتت جيران الحي الواحد**.
+### The Real-World Problem
+Households across residential neighborhoods and university students in Syria face steep retail markups on essential goods (**solar batteries and equipment, heating fuel, pantry staples, and university supplies**), while wholesale bulk pricing remains out of reach for a single family. Existing informal group-buying attempts on WhatsApp and Facebook groups are fragmented and chaotic — lacking **legal supplier verification, transparent pricing tiers, committed reservations, and safeguards against splitting neighbors within the same district**.
 
-### الحل المبتكر في جِوار (`The Jiwar Solution`)
-تحويل مفهوم **"الجمعية"** الشامية المتجذر اجتماعياً ونموذج الشراء التشاركي الحديث إلى منصة رقمية موثّقة حسب الحي:
-1. **مورّدون مرخّصون قانونياً فقط (`Verified Supplier KYC`):** يسجّل المورّد منشأته ويرفع مستنداته الرسمية (سجل تجاري / رخصة مزاولة / بطاقة ضريبية)، ولا تُنشر أي من خدماته إلا بعد مراجعة وموافقة الإدارة (`ADMIN`).
-2. **هبوط السعر اللحظي للجميع (`Dynamic Wholesale Tiers`):** يختار سكان الحي عرضاً من مورّد معتمد، وكلما انضم جار جديد **ينخفض السعر تلقائياً ولحظياً على جميع المنضمين** وفق شرائح جملة شفافة.
-3. **حارس منع تشتيت الحي (`Same-Neighborhood Active Pool Guard`):** عند محاولة فتح جمعية جديدة، يفحص النظام فوراً وجود أي جمعية نشطة ومتاحة للانضمام في **نفس المدينة ونفس الحي** لنفس الغرض، ويوجّه المستخدم للانضمام لجيرانه بدلاً من تشتيت القوة الشرائية بجمعيتين متنافستين.
-4. **حسابات موثّقة لجدية الحجوزات (`Mandatory Auth + Firebase Google/Email`):** التصفح مفتوح للجميع، بينما يتطلب إنشاء جمعية أو الانضمام إليها تسجيل الدخول بحساب (عبر البريد الإلكتروني أو **Google** عبر Firebase Auth) مع حفظ نية المستخدم وإعادته تلقائياً لإكمال خطوته (`/login?redirect=...`).
-5. **تتبّع التجمّعات المكتملة في انتظار التوصيل (`Delivery & Pickup Tracking`):** عند اكتمال العدد يُغلق التجمّع تلقائياً ويُثبّت السعر النهائي، ويظهر في صفحة **طلباتي والتوصيل (`/my-orders`)** وصفحة **تتبع التوصيل والكود (`/track`)** مع خط زمني من 4 مراحل (`جاري التجميع → اكتمل العدد → في طريق التوصيل → تم التسليم`) وكود استلام فريد (`JW-XXXX`).
-
----
-
-## 2. التجربة التفاعلية المميزة (`Signature UX Hook`)
-
-- **`Live Price-Drop Ring` (مؤشر هبوط السعر الحي):** عدّاد دائري تفاعلي يعرض الوحدات المحجوزة وشرائح التسعير (`1–3`، `4–7`، `8–10`) بأرقام متساوية العرض (`tabular-nums`) وبخطوط الهوية البصرية `Alexandria` و `Montserrat ExtraBold`، ويحسب لحظياً أثر انضمامك على تخفيض السعر الفردي وإجمالي المبلغ الذي وفّره الحي بالكامل، متبوعاً بإصدار **تذكرة استلام الحي المختومة (`JW-XXXX`)**.
+### The JIWAR Solution
+`JIWAR` transforms the socially rooted Levantine **"Jam'iyyah"** (community pool) tradition and modern collective commerce into a verified, neighborhood-scoped digital platform:
+1. **Legally Licensed Suppliers Only (`Verified Supplier KYC`):** Suppliers register their business and upload official legal credentials (commercial registry, operating license, and tax ID). None of their offerings are listed publicly until reviewed and approved by platform administrators (`ADMIN`).
+2. **Real-Time Price Drops for Everyone (`Dynamic Wholesale Tiers`):** Neighbors open or join a pool backed by an approved supplier's catalog item. Every time a new neighbor joins, **the unit price drops automatically and in real time for all participants** across transparent wholesale tiers.
+3. **Anti-Fragmentation Guard (`Same-Neighborhood Active Pool Guard`):** Before opening a new pool, the system checks in real time whether an active, joinable pool for the same offering or category already exists in the **exact same city and neighborhood**, guiding the resident to join their neighbors rather than splitting local buying power across competing pools.
+4. **Authenticated Reservations (`Mandatory Auth + Firebase Google/Email`):** Browsing is open to everyone, while creating or joining a pool requires signing in with an authenticated account (via Email/Password or **Google** through Firebase Auth), preserving user intent and redirecting seamlessly back to complete the action (`/login?redirect=...`).
+5. **Completed Pool & Delivery Tracking (`Delivery & Pickup Tracking`):** Once capacity is reached, the pool locks automatically at the lowest achieved wholesale tier and surfaces in **My Orders & Delivery (`/my-orders`)** and **Delivery & Code Tracking (`/track`)** with a 4-stage status timeline (`Pooling → Pool Locked → Out for Delivery → Delivered`) and a unique pickup code (`JW-XXXX`).
 
 ---
 
-## 3. المعمارية الهندسية وتدفق النظام (`System Architecture`)
+## 2. Signature UX Hook
+
+- **`Live Price-Drop Ring`:** An interactive radial gauge displaying claimed units and wholesale pricing tiers (`1–3`, `4–7`, `8–10`) rendered with tabular numerals (`tabular-nums`) and our brand typefaces (`Alexandria` and `Montserrat ExtraBold`). It calculates in real time how joining lowers the per-unit price and increases cumulative neighborhood savings, culminating in a **Stamped Neighborhood Pickup Pass (`JW-XXXX`)**.
+
+---
+
+## 3. System Architecture
 
 ```mermaid
 flowchart TD
-    Guest["زائر (Guest)"]
-    Resident["ساكن الحي المسجّل (USER)"]
-    Supplier["المورّد (SUPPLIER)"]
-    Admin["إدارة جِوار (ADMIN)"]
+    Guest["Guest Visitor (Guest)"]
+    Resident["Registered Neighbor (USER)"]
+    Supplier["Verified Supplier (SUPPLIER)"]
+    Admin["JIWAR Admin (ADMIN)"]
 
     subgraph FirebaseHost["Firebase App Hosting (Cloud Run · Next.js 15 App Router)"]
-        PublicUI["الواجهات العامة: / · /pools · /pools/[slug] · /suppliers · /track"]
-        UserUI["بوابة المستخدم: /login · /account · /create · /my-orders"]
-        SupplierPortal["بوابة المورّد: /suppliers/register · /supplier"]
-        AdminPortal["لوحة التحكم الشاملة: /admin"]
+        PublicUI["Public Views: / · /pools · /pools/[slug] · /suppliers · /track"]
+        UserUI["User Portal: /login · /account · /create · /my-orders"]
+        SupplierPortal["Supplier Portal: /suppliers/register · /supplier"]
+        AdminPortal["Admin Control Panel: /admin"]
 
-        DupGuard["حارس نفس الحي (normalizeArabicLocation + Active Pool Check)"]
-        TierEngine["محرك الشرائح الذري (calculatePoolPricing + Prisma $transaction)"]
-        AuthGuard["حارس المصادقة والصلاحيات (Firebase Admin verifyIdToken + Argon2id + HttpOnly Cookie)"]
+        DupGuard["Same-Neighborhood Guard (normalizeArabicLocation + Active Pool Check)"]
+        TierEngine["Atomic Tier Engine (calculatePoolPricing + Prisma $transaction)"]
+        AuthGuard["Auth & RBAC Guard (Firebase Admin verifyIdToken + Argon2id + HttpOnly Cookie)"]
     end
 
     FBAuth["Firebase Auth (Google + Email/Password)"]
     DB[("Neon PostgreSQL (Prisma ORM)")]
 
-    Guest -->|"تصفّح الحملات والتجمّعات المكتملة"| PublicUI
-    Resident -->|"تسجيل الدخول / إنشاء حساب"| FBAuth
+    Guest -->|"Browse active & locked neighborhood pools"| PublicUI
+    Resident -->|"Sign in / Sign up"| FBAuth
     FBAuth -->|"ID Token"| AuthGuard
-    Resident -->|"فتح جمعية / انضمام ذري / تتبع التوصيل"| UserUI
+    Resident -->|"Open pool / Atomic join / Track delivery"| UserUI
     UserUI --> AuthGuard
     UserUI --> DupGuard
     UserUI --> TierEngine
-    Supplier -->|"تسجيل KYC + إدارة العروض وتأكيد الأكواد"| SupplierPortal
-    Admin -->|"توثيق المورّدين + الإدارة الشاملة"| AdminPortal
+    Supplier -->|"KYC onboarding + Manage offerings & confirm pickup codes"| SupplierPortal
+    Admin -->|"Verify suppliers + Full platform management"| AdminPortal
     SupplierPortal --> AuthGuard
     AdminPortal --> AuthGuard
     DupGuard --> DB
@@ -81,87 +81,87 @@ flowchart TD
 
 ---
 
-## 4. مصفوفة الصلاحيات والملكية (`RBAC & Ownership Matrix`)
+## 4. RBAC & Ownership Matrix
 
-| المورد / العملية | `Guest` (زائر) | `USER` (حساب مسجّل) | `SUPPLIER (PENDING)` | `SUPPLIER (APPROVED)` | `ADMIN` |
+| Resource / Action | `Guest` | `USER` (Registered) | `SUPPLIER (PENDING)` | `SUPPLIER (APPROVED)` | `ADMIN` |
 | --- | --- | --- | --- | --- | --- |
-| استعراض الحملات والمورّدين الموثّقين والتجمّعات المكتملة (`/`, `/suppliers`, `/track`) | `All` (بدون كشف هواتف) | `All` | `All` | `All` | `All` |
-| فتح جمعية للحي (`/create` · `POST /api/pools`) | `None` (تحويل إلى `/login`) | `Create` (مشروط بفحص نفس الحي) | `Create` | `Create` | `All` |
-| الانضمام لحملة وإصدار كود استلام (`POST /api/pools/[slug]/join`) | `None` (تحويل إلى `/login`) | `Create` | `Create` | `Create` | `All` |
-| صفحة طلباتي وتتبّع التجمّعات المكتملة (`/my-orders` · `/api/my-orders`) | `None` | `Own Only` | `Own Only` | `Own Only` | `Own Only` |
-| إدارة الحساب الشخصي وكلمة المرور (`/account` · `/api/account*`) | `None` | `Own Only` | `Own Only` | `Own Only` | `Own Only` |
-| تتبع الحصة بالكود (`/track?code=JW-XXXX`) | `Own Only` (بالكود فقط) | `Own Only` | `Own Only` | `Own Only` | `All` |
-| تسجيل مورّد ورفع المستندات القانونية (`/suppliers/register`) | `Create` | `Create` | `Own Only` | `Own Only` | `All` |
-| إضافة وتعديل خدمات وعروض الجملة (`/supplier`) | `None` | `None` | `None` (مقفول حتى التوثيق) | `Own Only` | `All` |
-| تحديث الشحن وتأكيد أكواد الاستلام (`JW-XXXX`) | `None` | `None` | `None` | `Own Only` | `All` |
-| الإدارة الشاملة للجمعيات والشرائح والمورّدين (`/admin`) | `None` | `None` | `None` | `None` | `All` |
+| Browse pools, verified suppliers, and locked pools (`/`, `/suppliers`, `/track`) | `All` (phone numbers masked) | `All` | `All` | `All` | `All` |
+| Open a neighborhood pool (`/create` · `POST /api/pools`) | `None` (redirects to `/login`) | `Create` (subject to same-neighborhood check) | `Create` | `Create` | `All` |
+| Join a pool and issue pickup code (`POST /api/pools/[slug]/join`) | `None` (redirects to `/login`) | `Create` | `Create` | `Create` | `All` |
+| My Orders & awaiting-delivery pools (`/my-orders` · `/api/my-orders`) | `None` | `Own Only` | `Own Only` | `Own Only` | `Own Only` |
+| Manage personal account & password (`/account` · `/api/account*`) | `None` | `Own Only` | `Own Only` | `Own Only` | `Own Only` |
+| Track booking by pickup code (`/track?code=JW-XXXX`) | `Own Only` (by code only) | `Own Only` | `Own Only` | `Own Only` | `All` |
+| Register as supplier & upload KYC documents (`/suppliers/register`) | `Create` | `Create` | `Own Only` | `Own Only` | `All` |
+| Add & update wholesale services and tiers (`/supplier`) | `None` | `None` | `None` (locked until verified) | `Own Only` | `All` |
+| Update shipping status & confirm pickup codes (`JW-XXXX`) | `None` | `None` | `None` | `Own Only` | `All` |
+| Full CRUD over pools, tiers, and suppliers (`/admin`) | `None` | `None` | `None` | `None` | `All` |
 
 ---
 
-## 5. أبرز مسارات الـ API (`API Endpoints`)
+## 5. Key API Endpoints
 
-| المسار | الطريقة | الصلاحية | الوصف |
+| Endpoint | Method | Access | Description |
 | --- | --- | --- | --- |
-| `/api/health` · `/api/ready` | `GET` | عام | فحص حيوية الخادم وجاهزية الاتصال بـ `Neon PostgreSQL` |
-| `/api/auth/firebase` | `POST` | عام | التحقق من `Firebase ID Token` (Google / Email) وربط الهوية بـ `(provider, externalSubject)` |
-| `/api/auth/register` · `/api/auth/login` | `POST` | عام | إنشاء حساب مستخدم أو تسجيل الدخول بالبريد وكلمة المرور (`Argon2id`) |
-| `/api/auth/me` · `/api/auth/logout` | `GET` / `POST` | مسجّل | قراءة الجلسة الحالية أو تسجيل الخروج وحذف الكوكي |
-| `/api/account` · `/api/account/password` | `GET` / `PATCH` | مسجّل | عرض وتحديث بيانات الحساب (الاسم والهاتف) وتغيير كلمة المرور |
-| `/api/pools` | `GET` / `POST` | عام / مسجّل | عرض الحملات (`OPEN`, `LOCKED`, `SHIPPING`, `DELIVERED`)، وإنشاء جمعية جديدة (محمي) |
-| `/api/pools/check-duplicate` | `GET` | عام | فحص وجود جمعية مفتوحة في نفس المدينة والحي |
-| `/api/pools/[slug]` · `/api/pools/[slug]/join` | `GET` / `POST` | عام / مسجّل | تفاصيل الجمعية، والانضمام الذري مع إصدار كود `JW-XXXX` (محمي) |
-| `/api/my-orders` | `GET` | مسجّل | حجوزات المستخدم وتجمّعاته المكتملة في انتظار التوصيل والجمعيات التي أنشأها |
-| `/api/track/[code]` | `GET` | عام | تتبع الحجز والخط الزمني للتسليم عبر كود `JW-XXXX` |
-| `/api/supplier/*` | `GET/POST/PATCH` | `SUPPLIER` | إدارة مستندات KYC، العروض، الشحن، وتأكيد الاستلام |
-| `/api/admin/*` | `GET/POST/PATCH/DELETE` | `ADMIN` | توثيق المورّدين والتحكم الكامل بالجمعيات والشرائح والمشاركين |
+| `/api/health` · `/api/ready` | `GET` | Public | Server liveness check and `Neon PostgreSQL` readiness probe |
+| `/api/auth/firebase` | `POST` | Public | Verify `Firebase ID Token` (Google / Email) and link identity via `(provider, externalSubject)` |
+| `/api/auth/register` · `/api/auth/login` | `POST` | Public | Register a user account or sign in with email and password (`Argon2id`) |
+| `/api/auth/me` · `/api/auth/logout` | `GET` / `POST` | Authenticated | Read current session or sign out and clear session cookie |
+| `/api/account` · `/api/account/password` | `GET` / `PATCH` | Authenticated | View and update account details (name and phone) and change password |
+| `/api/pools` | `GET` / `POST` | Public / Authenticated | List pools (`OPEN`, `LOCKED`, `SHIPPING`, `DELIVERED`) and create a new neighborhood pool (protected) |
+| `/api/pools/check-duplicate` | `GET` | Public | Check for an existing open pool in the same city and neighborhood |
+| `/api/pools/[slug]` · `/api/pools/[slug]/join` | `GET` / `POST` | Public / Authenticated | Fetch pool details and atomically join a pool while issuing a `JW-XXXX` pickup code (protected) |
+| `/api/my-orders` | `GET` | Authenticated | Retrieve user participations, locked pools awaiting delivery, and user-created pools |
+| `/api/track/[code]` | `GET` | Public | Track reservation status and delivery timeline via `JW-XXXX` pickup code |
+| `/api/supplier/*` | `GET/POST/PATCH` | `SUPPLIER` | Manage KYC documents, wholesale catalog offerings, shipping status, and pickup confirmations |
+| `/api/admin/*` | `GET/POST/PATCH/DELETE` | `ADMIN` | Review supplier KYC submissions and manage pools, pricing tiers, and participants |
 
 ---
 
-## 6. تقسيم الفريق والمرجعيات (`Team Split & Docs`)
+## 6. Team Split & Documentation
 
-| العضو | الفرع (`Branch`) | دليل العمل التفصيلي | النطاق الحصري |
+| Member | Branch | Detailed Workstream Guide | Exclusive Ownership Scope |
 | --- | --- | --- | --- |
-| **1. `Frontend Specialist`** | `feat/frontend-ui` | [`docs/team/person-1-frontend.md`](./docs/team/person-1-frontend.md) | الواجهات العامة `RTL`، الهوية البصرية v1.0، مؤشر `Live Price-Drop Ring`، `/suppliers`، `/create`، `/track`. |
-| **2. `Backend & Core Engine`** | `feat/backend-core` | [`docs/team/person-2-backend.md`](./docs/team/person-2-backend.md) | `Prisma Schema & Seed`، محرك الشرائح، حارس نفس الحي، Transaction الانضمام الذري، واختبارات `Vitest`. |
-| **3. `Supplier & Admin Portals`** | `feat/portals-admin` | [`docs/team/person-3-portals-admin.md`](./docs/team/person-3-portals-admin.md) | نظام الجلسات `Argon2id` + `Firebase Auth`، تسجيل المورّد وKYC، لوحة `/supplier`، ولوحة `/admin`. |
+| **1. `Frontend Specialist`** | `feat/frontend-ui` | [`docs/team/person-1-frontend.md`](./docs/team/person-1-frontend.md) | Public `RTL` UI, Brand Identity v1.0, `Live Price-Drop Ring`, `/suppliers`, `/create`, `/track`. |
+| **2. `Backend & Core Engine`** | `feat/backend-core` | [`docs/team/person-2-backend.md`](./docs/team/person-2-backend.md) | `Prisma Schema & Seed`, tier pricing engine, same-neighborhood guard, atomic join transaction, and `Vitest` suite. |
+| **3. `Supplier & Admin Portals`** | `feat/portals-admin` | [`docs/team/person-3-portals-admin.md`](./docs/team/person-3-portals-admin.md) | `Argon2id` + `Firebase Auth` sessions, supplier onboarding & KYC, `/supplier` portal, and `/admin` dashboard. |
 
-### مراجع التصميم والمواصفات في المستودع
-- **الهوية البصرية ونظام الألوان:** [`DESIGN.md`](./DESIGN.md)
-- **المواصفات الهندسية الكاملة:** [`docs/spec.md`](./docs/spec.md)
-- **خطة التنفيذ المتسلسلة:** [`docs/plan.md`](./docs/plan.md)
-- **قواعد الجودة والـ TypeScript الصارم:** [`CLAUDE.md`](./CLAUDE.md)
-- **سجل المراجعات الهندسية لمخرجات الذكاء الاصطناعي:** [`docs/ai-decisions.md`](./docs/ai-decisions.md)
+### Repository Design & Specification References
+- **Visual Identity & Color System:** [`DESIGN.md`](./DESIGN.md)
+- **Full Engineering Specification:** [`docs/spec.md`](./docs/spec.md)
+- **Sequential Implementation Plan:** [`docs/plan.md`](./docs/plan.md)
+- **Engineering Constitution & Strict TypeScript Rules:** [`CLAUDE.md`](./CLAUDE.md)
+- **Engineering Review Log of AI Outputs:** [`docs/ai-decisions.md`](./docs/ai-decisions.md)
 
 ---
 
-## 7. التشغيل المحلي والنشر (`Local Setup & Deployment`)
+## 7. Local Setup & Deployment
 
-### التشغيل المحلي
-1. استنساخ المستودع وتثبيت الحزم:
+### Local Setup
+1. Clone the repository and install dependencies:
    ```bash
-   git clone https://github.com/Basel-brg/Jiwar.git
+   git clone [https://github.com/Basel-brg/Jiwar.git](https://github.com/Basel-brg/Jiwar.git)
    cd Jiwar
    npm install
    ```
-2. إعداد متغيرات البيئة (انسخ `.env.example` إلى `.env` محلياً — لا ترفع `.env` أبداً):
+2. Configure environment variables (copy `.env.example` to `.env` locally — never commit `.env`):
    ```bash
    cp .env.example .env
    ```
-   | المتغير | الوصف |
+   | Variable | Description |
    | --- | --- |
-   | `DATABASE_URL` | رابط اتصال `Neon PostgreSQL` المجمّع (`Pooled`) |
-   | `DATABASE_URL_UNPOOLED` | رابط اتصال `Neon` المباشر للترحيل (`Migrations`) |
-   | `AUTH_SECRET` | مفتاح سري لا يقل عن `32` محرفاً لتوقيع جلسات `HttpOnly` |
-   | `ADMIN_SEED_EMAIL` | البريد الأولي لحساب مدير المنصة عند تشغيل `seed` |
-   | `ADMIN_SEED_PASSWORD` | كلمة المرور الأولية لمدير المنصة عند تشغيل `seed` |
-   | `SUPPLIER_SEED_PASSWORD` | كلمة المرور الموحدة لحسابات المورّدين التجريبيين عند تشغيل `seed` |
-   | `NEXT_PUBLIC_APP_URL` | الرابط الأساسي للتطبيق بدون `/` في النهاية |
-   | `NEXT_PUBLIC_FIREBASE_API_KEY` | مفتاح تطبيق الويب العام في Firebase |
-   | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | نطاق المصادقة في Firebase (`<project>.firebaseapp.com`) |
-   | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | معرّف مشروع Firebase (`jiwar-sy-2026`) |
-   | `NEXT_PUBLIC_FIREBASE_APP_ID` | معرّف تطبيق الويب في Firebase |
+   | `DATABASE_URL` | Pooled `Neon PostgreSQL` connection string (`Pooled`) |
+   | `DATABASE_URL_UNPOOLED` | Direct `Neon` connection string for schema migrations (`Migrations`) |
+   | `AUTH_SECRET` | Secret key (at least `32` characters) used to sign `HttpOnly` session cookies |
+   | `ADMIN_SEED_EMAIL` | Initial platform admin email created when running the database `seed` |
+   | `ADMIN_SEED_PASSWORD` | Initial platform admin password created when running the database `seed` |
+   | `SUPPLIER_SEED_PASSWORD` | Shared password assigned to demo supplier accounts during database `seed` |
+   | `NEXT_PUBLIC_APP_URL` | Base application URL without a trailing `/` |
+   | `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase public web application API key |
+   | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase authentication domain (`<project>.firebaseapp.com`) |
+   | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Firebase project identifier (`jiwar-sy-2026`) |
+   | `NEXT_PUBLIC_FIREBASE_APP_ID` | Firebase web application ID |
 
-3. تطبيق الترحيلات والبذر وتشغيل خادم التطوير والاختبارات:
+3. Run migrations, seed the database, and start the dev server and test suite:
    ```bash
    npx prisma migrate deploy
    npm run db:seed
@@ -171,8 +171,8 @@ flowchart TD
    npm run build
    ```
 
-### النشر على الإنتاج (`Firebase App Hosting + Neon`)
-المشروع منشور ويعمل على النطاق الرسمي **[https://jiwaro.com](https://jiwaro.com)** عبر [`apphosting.yaml`](./apphosting.yaml) و [`firebase.json`](./firebase.json) على مشروع `jiwar-sy-2026` (منطقة `europe-west4`) مع قاعدة بيانات **Neon PostgreSQL** (مبذورة بـ 10 حملات نشطة ومورّدين موثّقين وصور حقيقية في `public/images/pools/`) وتخزين `DATABASE_URL` و `DATABASE_URL_UNPOOLED` و `AUTH_SECRET` في **Cloud Secret Manager**:
+### Production Deployment (`Firebase App Hosting + Neon`)
+The project is deployed and live on the official domain **[https://jiwaro.com](https://jiwaro.com)** via [`apphosting.yaml`](./apphosting.yaml) and [`firebase.json`](./firebase.json) targeting Firebase project `jiwar-sy-2026` (region `europe-west4`), backed by **Neon PostgreSQL** (seeded with 10 active pools, verified suppliers, and real images in `public/images/pools/`) with `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, and `AUTH_SECRET` stored in **Cloud Secret Manager**:
 ```bash
 npx -y firebase-tools@latest deploy --only apphosting --project jiwar-sy-2026
 ```
